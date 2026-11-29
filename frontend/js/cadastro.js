@@ -1,223 +1,133 @@
-// TIPO DE CONTA
+// ENDEREÇO DA API
+const API_URL = "http://localhost:8080";
 
-const perfil =
-document.querySelector(
-'input[name="perfil"]:checked'
-).value;
-
-const nomes={
-cidadao:"Cidadão",
-servidor:"Servidor",
-gestao:"Gestão Municipal"
-};
-
-alert(
-`Cadastro realizado com sucesso!\n\nPerfil: ${nomes[perfil]}`
-);
-const camposFuncionario =
-    document.getElementById(
-        "camposFuncionario"
-    );
-
-const cargoGestao =
-    document.getElementById(
-        "cargoGestao"
-    );
-
-const matricula =
-    document.getElementById(
-        "matricula"
-    );
-
-const secretaria =
-    document.getElementById(
-        "secretaria"
-    );
-
-const cargo =
-    document.getElementById(
-        "cargo"
-    );
-
-
-perfis.forEach(function(perfil){
-
-    perfil.addEventListener(
-        "change",
-        atualizarPerfil
-    );
-
-});
-
-
-function atualizarPerfil(){
-
-    const perfil =
-        document.querySelector(
-            'input[name="perfil"]:checked'
-        ).value;
-
-
-    if(perfil === "cidadao"){
-
-        camposFuncionario.classList.add("oculto");
-
-        cargoGestao.style.display="none";
-
-        matricula.required=false;
-
-        secretaria.required=false;
-
-        cargo.required=false;
-
-    }
-
-    else{
-
-        camposFuncionario.classList.remove("oculto");
-
-        matricula.required=true;
-
-        secretaria.required=true;
-
-    }
-
-
-    if(perfil === "gestao"){
-
-        cargoGestao.style.display="block";
-
-        cargo.required=true;
-
-    }
-
-    else{
-
-        cargoGestao.style.display="none";
-
-        cargo.required=false;
-
-    }
-
-}
-
-atualizarPerfil();// ELEMENTOS DO FORMULÁRIO
-
+// ELEMENTOS DO FORMULÁRIO
 const form = document.getElementById("cadastroForm");
 
 const cpf = document.getElementById("cpf");
-
 const celular = document.getElementById("celular");
 
-// MÁSCARA CPF
+const senha = document.getElementById("senha");
+const confirmarSenha = document.getElementById("confirmarSenha");
 
+// MÁSCARA DO CPF
 cpf.addEventListener("input", () => {
+    let valor = cpf.value.replace(/\D/g, "").substring(0, 11);
 
+    if (valor.length > 9) {
+        valor = valor.replace(
+            /^(\d{3})(\d{3})(\d{3})(\d{1,2})$/,
+            "$1.$2.$3-$4"
+        );
+    } else if (valor.length > 6) {
+        valor = valor.replace(
+            /^(\d{3})(\d{3})(\d+)$/,
+            "$1.$2.$3"
+        );
+    } else if (valor.length > 3) {
+        valor = valor.replace(
+            /^(\d{3})(\d+)$/,
+            "$1.$2"
+        );
+    }
 
-let valor = cpf.value.replace(/\D/g, "");
-
-valor = valor.substring(0, 11);
-
-
-if (valor.length > 3) {
-    valor = valor.replace(
-        /^(\d{3})(\d)/,
-        "$1.$2"
-    );
-}
-
-if (valor.length > 7) {
-    valor = valor.replace(
-        /^(\d{3})\.(\d{3})(\d)/,
-        "$1.$2.$3"
-    );
-}
-
-if (valor.length > 11) {
-    valor = valor.replace(
-        /^(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/,
-        "$1.$2.$3-$4"
-    );
-}
-
-
-cpf.value = valor;
-
-
+    cpf.value = valor;
 });
 
-// MÁSCARA CELULAR
-
+// MÁSCARA DO CELULAR
 celular.addEventListener("input", () => {
+    let valor = celular.value.replace(/\D/g, "").substring(0, 11);
 
+    if (valor.length > 10) {
+        valor = valor.replace(
+            /^(\d{2})(\d{5})(\d{4})$/,
+            "($1) $2-$3"
+        );
+    } else if (valor.length > 6) {
+        valor = valor.replace(
+            /^(\d{2})(\d{4})(\d+)$/,
+            "($1) $2-$3"
+        );
+    } else if (valor.length > 2) {
+        valor = valor.replace(
+            /^(\d{2})(\d+)$/,
+            "($1) $2"
+        );
+    }
 
-let valor = celular.value.replace(/\D/g, "");
-
-valor = valor.substring(0, 11);
-
-
-if (valor.length > 2) {
-
-    valor = valor.replace(
-        /^(\d{2})(\d)/,
-        "($1) $2"
-    );
-
-}
-
-
-if (valor.length > 10) {
-
-    valor = valor.replace(
-        /(\d{5})(\d{4})$/,
-        "$1-$2"
-    );
-
-}
-
-
-celular.value = valor;
-
+    celular.value = valor;
 });
 
-// VALIDAÇÃO DO FORMULÁRIO
+// ENVIO DO CADASTRO
+form.addEventListener("submit", async (event) => {
 
-form.addEventListener("submit", (e) => {
+    event.preventDefault();
 
-e.preventDefault();
+    // CONFERE SE AS SENHAS SÃO IGUAIS
+    if (senha.value !== confirmarSenha.value) {
+        alert("As senhas não coincidem.");
+        confirmarSenha.focus();
+        return;
+    }
 
+    // CONFERE O TAMANHO DA SENHA
+    if (senha.value.length < 6) {
+        alert("A senha deve ter pelo menos 6 caracteres.");
+        senha.focus();
+        return;
+    }
 
-const senha =
-    document.getElementById("senha").value;
+    // ORGANIZA OS DADOS QUE A API ESPERA RECEBER
+    const usuario = {
+        nome: document.getElementById("nome").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        cpf: cpf.value.trim(),
+        celular: celular.value.trim(),
+        senha: senha.value
+    };
 
-const confirmarSenha =
-    document.getElementById("confirmarSenha").value;
+    try {
 
+        // ENVIA OS DADOS PARA A API
+        const resposta = await fetch(`${API_URL}/api/usuarios`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(usuario)
+        });
 
-// VERIFICA AS SENHAS
+        const texto = await resposta.text();
 
-if (senha !== confirmarSenha) {
+        let resultado = {};
 
-    alert("As senhas não coincidem.");
+        try {
+            resultado = texto ? JSON.parse(texto) : {};
+        } catch {
+            resultado = {};
+        }
 
-    return;
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.mensagem ||
+                resultado.message ||
+                resultado.detail ||
+                "Não foi possível realizar o cadastro."
+            );
+        }
 
-}
+        alert("Cadastro realizado com sucesso! Agora você pode fazer login.");
 
+        // VOLTA PARA A TELA DE LOGIN
+        window.location.href = "login.html";
 
-// VERIFICA TAMANHO DA SENHA
+    } catch (erro) {
 
-if (senha.length < 6) {
+        console.error("Erro no cadastro:", erro);
 
-    alert("A senha deve ter pelo menos 6 caracteres.");
-
-    return;
-
-}
-
-
-// CADASTRO
-
-alert("Cadastro realizado com sucesso!");
-
+        alert(
+            erro.message ||
+            "Não foi possível conectar à API. Verifique se ela está funcionando."
+        );
+    }
 });

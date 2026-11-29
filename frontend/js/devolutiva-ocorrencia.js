@@ -1,22 +1,30 @@
-document.addEventListener("DOMContentLoaded", function(){
 
-    // Recupera protocolo salvo na tela anterior
+document.addEventListener("DOMContentLoaded", function () {
 
-    const protocoloSalvo =
-        localStorage.getItem("protocoloGerado");
+    // Recupera os dados da ocorrência registrada
+    const protocoloSalvo = localStorage.getItem("protocoloGerado");
+    const dataSalva = localStorage.getItem("dataEnvio");
+    const statusSalvo = localStorage.getItem("statusOcorrencia");
 
-    if(protocoloSalvo){
+    // Exibe o protocolo
+    const protocolo = document.getElementById("protocolo");
 
-        document.getElementById("protocolo").textContent =
-            protocoloSalvo;
-
+    if (protocolo && protocoloSalvo) {
+        protocolo.textContent = protocoloSalvo;
     }
 
-    // Data atual
+    // Exibe a data de envio
+    const dataEnvio = document.getElementById("dataEnvio");
 
-    const hoje = new Date();
+    if (dataEnvio && dataSalva) {
+        dataEnvio.textContent = dataSalva;
+    }
 
-    document.getElementById("dataEnvio").textContent =
-        hoje.toLocaleDateString("pt-BR");
+    // Exibe o status
+    const status = document.getElementById("status");
+
+    if (status && statusSalvo) {
+        status.textContent = statusSalvo;
+    }
 
 });

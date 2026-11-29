@@ -380,3 +380,45 @@ body {
     }
 
 }
+
+/* BOTÃO EMITIR HISTÓRICO */
+
+.btn-historico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 42px;
+    padding: 11px 20px;
+
+    background: #1769aa;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.2s;
+
+    margin-top: 15px;
+}
+
+.btn-historico::before {
+    font-family: "Font Awesome 6 Free";
+    content: "\f1da";
+    font-weight: 900;
+}
+
+.btn-historico:hover {
+    background: #12558b;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(18, 85, 139, 0.20);
+}
+
+.btn-historico:active {
+    transform: translateY(0);
+}

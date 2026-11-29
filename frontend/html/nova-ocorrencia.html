@@ -56,7 +56,26 @@
                 </p>
 
                 <form id="ocorrenciaForm">
-
+<div class="campo">
+    <label for="titulo">Título da ocorrência</label>
+    <input
+        type="text"
+        id="titulo"
+        name="titulo"
+        placeholder="Ex.: Buraco na rua"
+        required
+    >
+</div>
+<div class="campo">
+    <label for="prioridade">Prioridade</label>
+    <select id="prioridade" name="prioridade" required>
+        <option value="">Selecione a prioridade</option>
+        <option value="BAIXA">Baixa</option>
+        <option value="MEDIA">Média</option>
+        <option value="ALTA">Alta</option>
+        <option value="CRITICA">Crítica</option>
+    </select>
+</div>
                     <!-- Categoria -->
 
                     <div class="campo">
@@ -82,7 +101,7 @@
                             <option>Segurança</option>
                             <option>Educação</option>
                             <option>Conduta dos Servidores</option>
-                            <option>Conduta da Adminitração</option>
+                          <option>Conduta da Administração</option>
                             <option>Outros</option>
 
                         </select>
@@ -128,25 +147,27 @@
 
                     <!-- Mapa -->
 
-                    <div class="campo">
+<div class="campo">
 
-                        <label>
-                            Localização no mapa
-                        </label>
+    <label>
+        Localização no mapa
+    </label>
 
-                        <box background="#eef5fb" border={{size:1,color:"#c8d8ea"}} radius=lg padding=4 gap=3 align=center>
-                            <icon name=map-pin color=info size=2xl/>
+    <div class="mapa-placeholder">
 
-                            <box gap=1 align=center>
-                                <text textAlign=center strong>Selecione o ponto exato da ocorrência no mapa</text>
-                                
-                            </box>
+        <i class="fa-solid fa-map-location-dot"></i>
 
-                            <button variant=outline>Selecionar localização</button>
-                        </box>
+        <p>
+            Informe o endereço da ocorrência no campo acima.
+        </p>
 
-                    </div>
+        <small>
+            A seleção de coordenadas no mapa será implementada posteriormente.
+        </small>
 
+    </div>
+
+</div>
 
                     <!-- Anexos -->
 

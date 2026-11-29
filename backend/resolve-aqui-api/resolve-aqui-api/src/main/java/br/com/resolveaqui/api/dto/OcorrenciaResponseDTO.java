@@ -1,8 +1,11 @@
+
 package br.com.resolveaqui.api.dto;
 
 import br.com.resolveaqui.api.enums.Prioridade;
-import br.com.resolveaqui.api.model.Ocorrencia;
 import br.com.resolveaqui.api.enums.StatusOcorrencia;
+import br.com.resolveaqui.api.model.Ocorrencia;
+
+import java.time.LocalDateTime;
 
 public record OcorrenciaResponseDTO(
         Long id,
@@ -14,7 +17,9 @@ public record OcorrenciaResponseDTO(
         Prioridade prioridade,
         StatusOcorrencia status,
         Long usuarioId,
-        Long orgaoId
+        Long orgaoId,
+        String protocolo,
+        LocalDateTime dataRegistro
 ) {
 
     public static OcorrenciaResponseDTO fromEntity(Ocorrencia ocorrencia) {
@@ -31,7 +36,9 @@ public record OcorrenciaResponseDTO(
                 ocorrencia.getUsuario().getId(),
                 ocorrencia.getOrgao() != null
                         ? ocorrencia.getOrgao().getId()
-                        : null
+                        : null,
+                ocorrencia.getProtocolo(),
+                ocorrencia.getDataRegistro()
         );
     }
 }

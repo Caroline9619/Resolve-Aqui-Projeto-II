@@ -216,3 +216,25 @@ body{
     }
 
 }
+.mapa-placeholder {
+    background: #eef5fb;
+    border: 1px solid #c8d8ea;
+    border-radius: 10px;
+    padding: 25px;
+    text-align: center;
+    color: #12355b;
+}
+
+.mapa-placeholder i {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.mapa-placeholder p {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.mapa-placeholder small {
+    color: #64748b;
+}

@@ -6,6 +6,8 @@ import br.com.resolveaqui.api.model.Atendimento;
 import br.com.resolveaqui.api.model.Ocorrencia;
 import br.com.resolveaqui.api.repository.AtendimentoRepository;
 import br.com.resolveaqui.api.repository.OcorrenciaRepository;
+import br.com.resolveaqui.api.model.HistoricoOcorrencia;
+import br.com.resolveaqui.api.repository.HistoricoOcorrenciaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.resolveaqui.api.enums.StatusOcorrencia;
@@ -18,14 +20,17 @@ public class AtendimentoService {
 
     private final AtendimentoRepository repository;
     private final OcorrenciaRepository ocorrenciaRepository;
+    private final HistoricoOcorrenciaRepository historicoRepository;
 
     public AtendimentoService(
-            AtendimentoRepository repository,
-            OcorrenciaRepository ocorrenciaRepository) {
+        AtendimentoRepository repository,
+        OcorrenciaRepository ocorrenciaRepository,
+        HistoricoOcorrenciaRepository historicoRepository) {
 
-        this.repository = repository;
-        this.ocorrenciaRepository = ocorrenciaRepository;
-    }
+    this.repository = repository;
+    this.ocorrenciaRepository = ocorrenciaRepository;
+    this.historicoRepository = historicoRepository;
+}
 
     @Transactional
     public AtendimentoResponseDTO cadastrar(
@@ -45,8 +50,18 @@ public class AtendimentoService {
 
         Atendimento atendimentoSalvo = repository.save(atendimento);
 
-        ocorrencia.setStatus(StatusOcorrencia.EM_ATENDIMENTO);
-        ocorrenciaRepository.save(ocorrencia);
+       ocorrencia.setStatus(StatusOcorrencia.EM_ATENDIMENTO);
+ocorrenciaRepository.save(ocorrencia);
+
+// Registra a movimentação no histórico
+HistoricoOcorrencia historico = new HistoricoOcorrencia(
+        ocorrencia,
+        "Servidor",
+        "Atendimento iniciado: " + dto.descricao(),
+        "Em atendimento"
+);
+
+historicoRepository.save(historico);
 
         return AtendimentoResponseDTO.fromEntity(atendimentoSalvo);
     }

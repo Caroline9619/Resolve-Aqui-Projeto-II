@@ -8,6 +8,8 @@ import br.com.resolveaqui.api.model.Orgao;
 import br.com.resolveaqui.api.repository.EncaminhamentoRepository;
 import br.com.resolveaqui.api.repository.OcorrenciaRepository;
 import br.com.resolveaqui.api.repository.OrgaoRepository;
+import br.com.resolveaqui.api.model.HistoricoOcorrencia;
+import br.com.resolveaqui.api.repository.HistoricoOcorrenciaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.resolveaqui.api.enums.StatusOcorrencia;
@@ -21,17 +23,19 @@ public class EncaminhamentoService {
     private final EncaminhamentoRepository repository;
     private final OcorrenciaRepository ocorrenciaRepository;
     private final OrgaoRepository orgaoRepository;
+    private final HistoricoOcorrenciaRepository historicoRepository;
 
     public EncaminhamentoService(
-            EncaminhamentoRepository repository,
-            OcorrenciaRepository ocorrenciaRepository,
-            OrgaoRepository orgaoRepository) {
+        EncaminhamentoRepository repository,
+        OcorrenciaRepository ocorrenciaRepository,
+        OrgaoRepository orgaoRepository,
+        HistoricoOcorrenciaRepository historicoRepository) {
 
-        this.repository = repository;
-        this.ocorrenciaRepository = ocorrenciaRepository;
-        this.orgaoRepository = orgaoRepository;
-    }
-
+    this.repository = repository;
+    this.ocorrenciaRepository = ocorrenciaRepository;
+    this.orgaoRepository = orgaoRepository;
+    this.historicoRepository = historicoRepository;
+}
     @Transactional
     public EncaminhamentoResponseDTO cadastrar(
             EncaminhamentoRequestDTO dto) {
@@ -59,7 +63,17 @@ public class EncaminhamentoService {
                 repository.save(encaminhamento);
 
         ocorrencia.setStatus(StatusOcorrencia.ENCAMINHADA);
-        ocorrenciaRepository.save(ocorrencia);
+ocorrenciaRepository.save(ocorrencia);
+
+// Registra a movimentação no histórico
+HistoricoOcorrencia historico = new HistoricoOcorrencia(
+        ocorrencia,
+        "Servidor",
+        "Ocorrência encaminhada para o órgão: " + orgao.getNome(),
+        "Encaminhada"
+);
+
+historicoRepository.save(historico);
 
         return EncaminhamentoResponseDTO.fromEntity(
                 encaminhamentoSalvo

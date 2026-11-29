@@ -4,18 +4,20 @@ package br.com.resolveaqui.api.service;
 import br.com.resolveaqui.api.dto.OcorrenciaRequestDTO;
 import br.com.resolveaqui.api.dto.OcorrenciaResponseDTO;
 import br.com.resolveaqui.api.enums.Prioridade;
+import br.com.resolveaqui.api.enums.StatusOcorrencia;
 import br.com.resolveaqui.api.model.Ocorrencia;
 import br.com.resolveaqui.api.model.Orgao;
 import br.com.resolveaqui.api.model.Usuario;
 import br.com.resolveaqui.api.repository.OcorrenciaRepository;
 import br.com.resolveaqui.api.repository.OrgaoRepository;
 import br.com.resolveaqui.api.repository.UsuarioRepository;
+import br.com.resolveaqui.api.model.HistoricoOcorrencia;
+import br.com.resolveaqui.api.repository.HistoricoOcorrenciaRepository;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import br.com.resolveaqui.api.enums.StatusOcorrencia;
 
 import java.util.List;
 
@@ -25,16 +27,19 @@ public class OcorrenciaService {
     private final OcorrenciaRepository repository;
     private final UsuarioRepository usuarioRepository;
     private final OrgaoRepository orgaoRepository;
+    private final HistoricoOcorrenciaRepository historicoRepository;
 
     public OcorrenciaService(
-            OcorrenciaRepository repository,
-            UsuarioRepository usuarioRepository,
-            OrgaoRepository orgaoRepository) {
+        OcorrenciaRepository repository,
+        UsuarioRepository usuarioRepository,
+        OrgaoRepository orgaoRepository,
+        HistoricoOcorrenciaRepository historicoRepository) {
 
-        this.repository = repository;
-        this.usuarioRepository = usuarioRepository;
-        this.orgaoRepository = orgaoRepository;
-    }
+    this.repository = repository;
+    this.usuarioRepository = usuarioRepository;
+    this.orgaoRepository = orgaoRepository;
+    this.historicoRepository = historicoRepository;
+}
 
     @Transactional
     public OcorrenciaResponseDTO cadastrar(OcorrenciaRequestDTO dto) {
@@ -44,9 +49,7 @@ public class OcorrenciaService {
 
         if (autenticacao == null || !autenticacao.isAuthenticated()
                 || !(autenticacao.getPrincipal() instanceof Usuario)) {
-            throw new IllegalArgumentException(
-                    "Usuário não autenticado."
-            );
+            throw new IllegalArgumentException("Usuário não autenticado.");
         }
 
         Usuario usuarioAutenticado =
@@ -77,18 +80,40 @@ public class OcorrenciaService {
                 dto.categoria(),
                 dto.localizacao(),
                 dto.fotoVideo(),
-               prioridade,
-StatusOcorrencia.REGISTRADA,
-usuario,
-orgao
+                prioridade,
+                StatusOcorrencia.REGISTRADA,
+                usuario,
+                orgao
         );
 
+        // Primeiro salvamento: gera o ID e a data de registro.
         Ocorrencia ocorrenciaSalva = repository.save(ocorrencia);
 
-        return OcorrenciaResponseDTO.fromEntity(ocorrenciaSalva);
+        // Gera o protocolo utilizando o ano e o ID da ocorrência.
+        String protocolo = String.format(
+                "RA-%d-%06d",
+                ocorrenciaSalva.getDataRegistro().getYear(),
+                ocorrenciaSalva.getId()
+        );
+
+        ocorrenciaSalva.setProtocolo(protocolo);
+
+               // Segundo salvamento: registra o protocolo no banco de dados.
+ocorrenciaSalva = repository.save(ocorrenciaSalva);
+
+// Registra a primeira movimentação no histórico.
+HistoricoOcorrencia historico = new HistoricoOcorrencia(
+        ocorrenciaSalva,
+        "Cidadão",
+        "Ocorrência registrada.",
+        "Recebida"
+);
+
+historicoRepository.save(historico);
+
+return OcorrenciaResponseDTO.fromEntity(ocorrenciaSalva);
     }
 
-    
     @Transactional(readOnly = true)
     public List<OcorrenciaResponseDTO> listarTodos() {
 
@@ -106,9 +131,7 @@ orgao
 
         if (autenticacao == null || !autenticacao.isAuthenticated()
                 || !(autenticacao.getPrincipal() instanceof Usuario)) {
-            throw new IllegalArgumentException(
-                    "Usuário não autenticado."
-            );
+            throw new IllegalArgumentException("Usuário não autenticado.");
         }
 
         Usuario usuario = (Usuario) autenticacao.getPrincipal();
@@ -118,5 +141,4 @@ orgao
                 .map(OcorrenciaResponseDTO::fromEntity)
                 .toList();
     }
-
 }

@@ -6,6 +6,8 @@ import br.com.resolveaqui.api.model.ConclusaoOcorrencia;
 import br.com.resolveaqui.api.model.Ocorrencia;
 import br.com.resolveaqui.api.repository.ConclusaoOcorrenciaRepository;
 import br.com.resolveaqui.api.repository.OcorrenciaRepository;
+import br.com.resolveaqui.api.model.HistoricoOcorrencia;
+import br.com.resolveaqui.api.repository.HistoricoOcorrenciaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com.resolveaqui.api.enums.StatusOcorrencia;
@@ -18,14 +20,17 @@ public class ConclusaoOcorrenciaService {
 
     private final ConclusaoOcorrenciaRepository repository;
     private final OcorrenciaRepository ocorrenciaRepository;
+    private final HistoricoOcorrenciaRepository historicoRepository;
 
     public ConclusaoOcorrenciaService(
-            ConclusaoOcorrenciaRepository repository,
-            OcorrenciaRepository ocorrenciaRepository) {
+        ConclusaoOcorrenciaRepository repository,
+        OcorrenciaRepository ocorrenciaRepository,
+        HistoricoOcorrenciaRepository historicoRepository) {
 
-        this.repository = repository;
-        this.ocorrenciaRepository = ocorrenciaRepository;
-    }
+    this.repository = repository;
+    this.ocorrenciaRepository = ocorrenciaRepository;
+    this.historicoRepository = historicoRepository;
+}
 
     @Transactional
     public ConclusaoOcorrenciaResponseDTO cadastrar(
@@ -47,7 +52,17 @@ public class ConclusaoOcorrenciaService {
                 repository.save(conclusao);
 
         ocorrencia.setStatus(StatusOcorrencia.CONCLUIDA);
-        ocorrenciaRepository.save(ocorrencia);
+ocorrenciaRepository.save(ocorrencia);
+
+// Registra a movimentação no histórico
+HistoricoOcorrencia historico = new HistoricoOcorrencia(
+        ocorrencia,
+        "Servidor",
+        "Ocorrência concluída: " + dto.resultado(),
+        "Concluída"
+);
+
+historicoRepository.save(historico);
 
         return ConclusaoOcorrenciaResponseDTO.fromEntity(
                 conclusaoSalva

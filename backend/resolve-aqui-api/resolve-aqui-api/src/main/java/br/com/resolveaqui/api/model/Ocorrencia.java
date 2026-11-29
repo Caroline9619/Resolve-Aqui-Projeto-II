@@ -1,8 +1,21 @@
-package br.com.resolveaqui.api.model;
 
-import jakarta.persistence.*;
+package br.com.resolveaqui.api.model;
 import br.com.resolveaqui.api.enums.Prioridade;
 import br.com.resolveaqui.api.enums.StatusOcorrencia;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 
 @Entity
 @Table(name = "ocorrencias")
@@ -32,8 +45,14 @@ public class Ocorrencia {
     private Prioridade prioridade;
 
     @Enumerated(EnumType.STRING)
-@Column(nullable = false, length = 30)
-private StatusOcorrencia status;
+    @Column(nullable = false, length = 30)
+    private StatusOcorrencia status;
+
+    @Column(unique = true, length = 30)
+    private String protocolo;
+
+    @Column(nullable = false)
+    private LocalDateTime dataRegistro;
 
     @ManyToOne
     @JoinColumn(name = "usuario_id", nullable = false)
@@ -53,7 +72,7 @@ private StatusOcorrencia status;
             String localizacao,
             String fotoVideo,
             Prioridade prioridade,
-           StatusOcorrencia status,
+            StatusOcorrencia status,
             Usuario usuario,
             Orgao orgao) {
 
@@ -68,8 +87,19 @@ private StatusOcorrencia status;
         this.orgao = orgao;
     }
 
+    @PrePersist
+    public void antesDeSalvar() {
+        if (dataRegistro == null) {
+            dataRegistro = LocalDateTime.now();
+        }
+    }
+
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getTitulo() {
@@ -120,13 +150,29 @@ private StatusOcorrencia status;
         this.prioridade = prioridade;
     }
 
-   public StatusOcorrencia getStatus() {
-    return status;
-}
+    public StatusOcorrencia getStatus() {
+        return status;
+    }
 
-   public void setStatus(StatusOcorrencia status) {
-    this.status = status;
-}
+    public void setStatus(StatusOcorrencia status) {
+        this.status = status;
+    }
+
+    public String getProtocolo() {
+        return protocolo;
+    }
+
+    public void setProtocolo(String protocolo) {
+        this.protocolo = protocolo;
+    }
+
+    public LocalDateTime getDataRegistro() {
+        return dataRegistro;
+    }
+
+    public void setDataRegistro(LocalDateTime dataRegistro) {
+        this.dataRegistro = dataRegistro;
+    }
 
     public Usuario getUsuario() {
         return usuario;

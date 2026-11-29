@@ -184,3 +184,29 @@ padding:25px;
 }
 
 }
+
+/* BOTÃO VOLTAR AO PERFIL */
+
+.btn-voltar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: fit-content;
+    min-height: 46px;
+    padding: 12px 24px;
+
+    margin: 15px auto 0;
+
+    background: #163b70;
+    color: white;
+
+    text-decoration: none;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    transition: 0.2s;
+}
