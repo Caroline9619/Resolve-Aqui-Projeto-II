@@ -8,6 +8,8 @@ import br.com.resolveaqui.api.dto.LoginResponseDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import br.com.resolveaqui.api.dto.UsuarioInternoRequestDTO;
+import br.com.resolveaqui.api.dto.UsuarioInicialGestorRequestDTO;
 
 import java.util.List;
 
@@ -29,13 +31,33 @@ public class UsuarioController {
 
         return ResponseEntity.ok(usuario);
     }
+    
+@PostMapping("/internos")
+public ResponseEntity<UsuarioResponseDTO> cadastrarInterno(
+        @Valid @RequestBody UsuarioInternoRequestDTO dto) {
 
+    UsuarioResponseDTO usuario = service.cadastrarInterno(dto);
+
+    return ResponseEntity.ok(usuario);
+}
     @GetMapping
     public ResponseEntity<List<UsuarioResponseDTO>> listarTodos() {
 
         return ResponseEntity.ok(service.listarTodos());
     }
     
+
+@PostMapping("/primeiro-gestor")
+public ResponseEntity<UsuarioResponseDTO> cadastrarPrimeiroGestor(
+        @Valid @RequestBody UsuarioInicialGestorRequestDTO dto,
+        @RequestHeader("X-Cadastro-Inicial") String chave) {
+
+    UsuarioResponseDTO usuario =
+            service.cadastrarPrimeiroGestor(dto, chave);
+
+    return ResponseEntity.ok(usuario);
+}
+
     @PostMapping("/login")
 public ResponseEntity<LoginResponseDTO> login(
         @Valid @RequestBody LoginRequestDTO dto) {

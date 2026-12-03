@@ -1,6 +1,8 @@
+
 package br.com.resolveaqui.api.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -16,6 +18,20 @@ public class AnaliseOcorrencia {
 
     @Column(length = 1000)
     private String observacao;
+
+    @Column(length = 2000)
+    private String solucaoServidor;
+
+    @Column(length = 150)
+    private String profissionalResponsavel;
+
+    private LocalDate prazoResolucao;
+
+    @Column(length = 30)
+    private String decisao;
+
+    @Column(length = 2000)
+    private String justificativaEncaminhamento;
 
     @Column(nullable = false)
     private LocalDateTime dataAnalise;
@@ -57,6 +73,47 @@ public class AnaliseOcorrencia {
 
     public void setObservacao(String observacao) {
         this.observacao = observacao;
+    }
+
+    public String getSolucaoServidor() {
+        return solucaoServidor;
+    }
+
+    public void setSolucaoServidor(String solucaoServidor) {
+        this.solucaoServidor = solucaoServidor;
+    }
+
+    public String getProfissionalResponsavel() {
+        return profissionalResponsavel;
+    }
+
+    public void setProfissionalResponsavel(String profissionalResponsavel) {
+        this.profissionalResponsavel = profissionalResponsavel;
+    }
+
+    public LocalDate getPrazoResolucao() {
+        return prazoResolucao;
+    }
+
+    public void setPrazoResolucao(LocalDate prazoResolucao) {
+        this.prazoResolucao = prazoResolucao;
+    }
+
+    public String getDecisao() {
+        return decisao;
+    }
+
+    public void setDecisao(String decisao) {
+        this.decisao = decisao;
+    }
+
+    public String getJustificativaEncaminhamento() {
+        return justificativaEncaminhamento;
+    }
+
+    public void setJustificativaEncaminhamento(
+            String justificativaEncaminhamento) {
+        this.justificativaEncaminhamento = justificativaEncaminhamento;
     }
 
     public LocalDateTime getDataAnalise() {

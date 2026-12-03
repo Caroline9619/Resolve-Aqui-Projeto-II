@@ -27,12 +27,7 @@ public class DadosIniciais {
         return args -> {
 
             // Usuários de teste
-            criarUsuario(usuarioRepository, passwordEncoder,
-                    "Gestor do Sistema",
-                    "gestor@resolveaqui.com",
-                    "11122233344",
-                    PerfilUsuario.GESTOR);
-
+            
             criarUsuario(usuarioRepository, passwordEncoder,
                     "Servidor Municipal",
                     "servidor@resolveaqui.com",
@@ -46,30 +41,28 @@ public class DadosIniciais {
                     PerfilUsuario.CIDADAO);
 
             // Órgãos de teste
+            
+            // Órgãos e serviços externos de teste
             criarOrgao(orgaoRepository,
-                    "Secretaria Municipal de Obras",
-                    "Infraestrutura",
-                    "Responsável pela manutenção de ruas, calçadas e pavimentação.");
+                    "Polícia Militar",
+                    "Segurança Pública",
+                    "Responsável pelo atendimento de ocorrências relacionadas à segurança pública.");
 
             criarOrgao(orgaoRepository,
-                    "Secretaria Municipal de Saúde",
-                    "Saúde",
-                    "Responsável pelos serviços públicos de saúde.");
+                    "Corpo de Bombeiros",
+                    "Emergências e Salvamento",
+                    "Responsável pelo atendimento de incêndios, acidentes, salvamentos e emergências.");
 
             criarOrgao(orgaoRepository,
-                    "Secretaria Municipal de Educação",
-                    "Educação",
-                    "Responsável pela educação municipal.");
+                    "Concessionária de Energia Elétrica",
+                    "Abastecimento de Energia",
+                    "Responsável pela manutenção da rede elétrica e pelo fornecimento de energia.");
 
             criarOrgao(orgaoRepository,
-                    "Secretaria Municipal de Meio Ambiente",
-                    "Meio Ambiente",
-                    "Responsável pela preservação ambiental.");
+                    "Concessionária de Abastecimento de Água",
+                    "Abastecimento de Água",
+                    "Responsável pelo fornecimento de água e manutenção da rede de abastecimento.");
 
-            criarOrgao(orgaoRepository,
-                    "Secretaria Municipal de Limpeza Pública",
-                    "Serviços Urbanos",
-                    "Responsável pela limpeza e conservação dos espaços públicos.");
         };
     }
 

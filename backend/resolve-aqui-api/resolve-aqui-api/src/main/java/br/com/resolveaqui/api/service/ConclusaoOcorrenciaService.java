@@ -42,6 +42,12 @@ public class ConclusaoOcorrenciaService {
                         "Ocorrência não encontrada."
                 ));
 
+                if (repository.existsByOcorrencia_Id(dto.ocorrenciaId())) {
+    throw new IllegalArgumentException(
+            "Esta ocorrência já foi concluída."
+    );
+}
+
         ConclusaoOcorrencia conclusao = new ConclusaoOcorrencia(
                 dto.resultado(),
                 LocalDateTime.now(),
@@ -57,7 +63,7 @@ ocorrenciaRepository.save(ocorrencia);
 // Registra a movimentação no histórico
 HistoricoOcorrencia historico = new HistoricoOcorrencia(
         ocorrencia,
-        "Servidor",
+        dto.concluidoPor(),
         "Ocorrência concluída: " + dto.resultado(),
         "Concluída"
 );

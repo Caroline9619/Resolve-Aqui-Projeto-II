@@ -9,7 +9,10 @@ public record ConclusaoOcorrenciaRequestDTO(
         String resultado,
 
         @NotNull(message = "ID da ocorrência é obrigatório")
-        Long ocorrenciaId
+        Long ocorrenciaId,
+
+        @NotBlank(message = "Responsável pela conclusão é obrigatório")
+        String concluidoPor
 
 ) {
 }

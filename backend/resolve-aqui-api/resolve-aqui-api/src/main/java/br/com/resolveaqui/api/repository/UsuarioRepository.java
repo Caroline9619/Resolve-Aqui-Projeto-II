@@ -9,6 +9,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     boolean existsByEmail(String email);
 
     boolean existsByCpf(String cpf);
+    
+    boolean existsByPerfil(br.com.resolveaqui.api.model.PerfilUsuario perfil);
 
     Optional<Usuario> findByEmail(String email);
 

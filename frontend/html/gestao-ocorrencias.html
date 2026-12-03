@@ -25,6 +25,17 @@
         <i class="fa-solid fa-gear"></i>
         <span>Configurações</span>
     </a>
+
+    <a href="orgao-competente.html">
+    <i class="fa-solid fa-building-shield"></i>
+    <span>Órgãos Externos</span>
+</a>
+
+<a href="cadastro-interno.html">
+    <i class="fa-solid fa-users-gear"></i>
+    <span>Servidores e Gestores</span>
+</a>
+
             <a href="login.html"> 
                 <i class="fa-solid fa-right-from-bracket"></i> 
                 <span>Sair</span> 
@@ -135,37 +146,115 @@
                     <div id="listaAnexos" class="lista-anexos"></div> 
                 </div> 
 
-                <div class="campo"> 
-                    <label>Solução da Gestão Municipal</label> 
-                    <textarea id="solucao" rows="5" placeholder="Descreva a solução adotada"></textarea> 
-                </div> 
+<!-- ANÁLISE REALIZADA PELO SERVIDOR -->
+<div id="painelAnaliseServidor" class="campo" hidden>
 
-                <div class="campo"> 
-                    <label>Novo Prazo</label> 
-                    <input type="date" id="novoPrazo"> 
-                </div> 
+    <h3>
+        <i class="fa-solid fa-user-gear"></i>
+        Análise do Servidor
+    </h3>
 
-                <div class="campo"> 
-                    <label>Novo Status</label> 
-                    <select id="novoStatus"> 
-                        <option value="">Selecione</option> 
-                        <option value="Em andamento">Em andamento</option> 
-                        <option value="Em execução">Em execução</option> 
-                        <option value="Resolvida">Resolvida</option> 
-                    </select> 
-                </div> 
+    <div class="campo">
+        <label>Solução proposta pelo servidor</label>
+        <textarea id="solucaoServidorGestao"
+            rows="4" readonly></textarea>
+    </div>
 
-                <div class="acoes"> 
-                    <button id="btnAtualizar" type="button" class="btn-principal"> 
-                        <i class="fa-solid fa-check"></i> 
-                        Atualizar Ocorrência 
-                    </button> 
+    <div class="informacoes-grid">
 
-                    <button id="btnEncaminhar" type="button" class="btn-encaminhar"> 
-                        <i class="fa-solid fa-building"></i> 
-                        Encaminhar para Órgão Competente 
-                    </button> 
-                </div> 
+        <div class="informacao">
+            <label>Profissional responsável</label>
+            <strong id="profissionalServidorGestao"></strong>
+        </div>
+
+        <div class="informacao">
+            <label>Prazo previsto</label>
+            <strong id="prazoServidorGestao"></strong>
+        </div>
+
+    </div>
+
+    <div class="campo">
+        <label>Justificativa do encaminhamento</label>
+        <textarea id="justificativaServidorGestao"
+            rows="4" readonly></textarea>
+    </div>
+
+</div>
+
+                <!-- DECISÃO DA GESTÃO MUNICIPAL -->
+
+<div class="campo">
+    <h3>
+        <i class="fa-solid fa-clipboard-check"></i>
+        Decisão da Gestão Municipal
+    </h3>
+</div>
+
+<div class="campo">
+    <label>Tipo de decisão</label>
+    <select id="tipoDecisao">
+    <option value="">Selecione</option>
+    <option value="APROVAR">Aprovar solução do servidor</option>
+    <option value="ALTERAR">Definir outra providência</option>
+    <option value="ENCAMINHAR_ORGAO">Encaminhar para órgão externo</option>
+</select>
+</div>
+
+<!-- ENCAMINHAMENTO PARA ÓRGÃO EXTERNO -->
+
+<div id="campoOrgaoGestao" class="campo" hidden>
+
+    <label>Órgão responsável</label>
+
+    <select id="orgaoGestao">
+        <option value="">Carregando órgãos...</option>
+    </select>
+
+    <div id="contatoOrgaoGestao"></div>
+
+    <label>Justificativa do encaminhamento</label>
+
+    <textarea
+        id="justificativaOrgaoGestao"
+        rows="4"
+        placeholder="Explique por que a ocorrência será encaminhada ao órgão externo">
+    </textarea>
+
+</div>
+
+<div class="campo">
+    <label>Providência ou solução definida pela Gestão</label>
+    <textarea id="solucao"
+        rows="5"
+        placeholder="Descreva a decisão e as medidas que deverão ser executadas"></textarea>
+</div>
+
+<div class="campo">
+    <label>Profissional responsável pela execução</label>
+    <input type="text"
+        id="profissionalResponsavel"
+        placeholder="Informe o nome do profissional responsável">
+</div>
+
+<div class="campo">
+    <label>Prazo para resolução</label>
+    <input type="date" id="novoPrazo">
+</div>
+
+                <div class="acoes">
+
+    <button id="btnAtualizar" type="button" class="btn-principal">
+        <i class="fa-solid fa-check"></i>
+        Atualizar Ocorrência
+    </button>
+
+    <button id="btnConcluirGestao" type="button" class="btn-concluir">
+        <i class="fa-solid fa-circle-check"></i>
+        Concluir Ocorrência
+    </button>
+
+</div>
             </div> 
         </div> 
     </main> 

@@ -261,6 +261,16 @@ listaOcorrencias.appendChild(card);
         }
     }
 
+       // Carrega as ocorrências ao abrir o perfil
     carregarOcorrencias();
+
+    // Atualiza a lista automaticamente a cada 10 segundos
+    setInterval(function () {
+
+        if (!document.hidden) {
+            carregarOcorrencias();
+        }
+
+    }, 10000);
 
 });

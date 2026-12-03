@@ -1,0 +1,133 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.cabecalho {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.cabecalho img {
+    width: 130px;
+    margin-bottom: 15px;
+}
+
+.cabecalho h1 {
+    color: #12355b;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.cabecalho p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+}
+
+.campo label {
+    color: #12355b;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.campo input,
+.campo select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    background: #ffffff;
+}
+
+.campo input:focus,
+.campo select:focus {
+    border-color: #12355b;
+    box-shadow: 0 0 0 3px rgba(18, 53, 91, 0.10);
+}
+
+.acoes {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.acoes button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.3s;
+}
+
+.btn-voltar {
+    background: #e2e8f0;
+    color: #12355b;
+}
+
+.btn-voltar:hover {
+    background: #cbd5e1;
+}
+
+.btn-cadastrar {
+    background: #12355b;
+    color: #ffffff;
+}
+
+.btn-cadastrar:hover {
+    background: #0d2743;
+}
+
+@media (max-width: 550px) {
+    .container {
+        padding: 24px 18px;
+    }
+
+    .cabecalho h1 {
+        font-size: 20px;
+    }
+
+    .acoes {
+        flex-direction: column-reverse;
+    }
+
+    .acoes button {
+        width: 100%;
+    }
+}

@@ -68,8 +68,9 @@ ocorrenciaRepository.save(ocorrencia);
 // Registra a movimentação no histórico
 HistoricoOcorrencia historico = new HistoricoOcorrencia(
         ocorrencia,
-        "Servidor",
-        "Ocorrência encaminhada para o órgão: " + orgao.getNome(),
+        "Gestão Municipal",
+        "Ocorrência encaminhada para o órgão: " + orgao.getNome()
+                + ". Justificativa: " + dto.observacao(),
         "Encaminhada"
 );
 

@@ -14,6 +14,12 @@ import br.com.resolveaqui.api.dto.UsuarioResponseDTO;
 import br.com.resolveaqui.api.model.Usuario;
 import br.com.resolveaqui.api.repository.UsuarioRepository;
 import br.com.resolveaqui.api.security.JwtService;
+import br.com.resolveaqui.api.dto.UsuarioInternoRequestDTO;
+import br.com.resolveaqui.api.model.PerfilUsuario;
+import org.springframework.beans.factory.annotation.Value;
+import br.com.resolveaqui.api.dto.UsuarioInicialGestorRequestDTO;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 
 @Service
@@ -22,6 +28,9 @@ public class UsuarioService {
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+
+    @Value("${app.cadastro-inicial.chave:}")
+private String chaveCadastroInicial;
 
    public UsuarioService(
         UsuarioRepository repository,
@@ -58,6 +67,90 @@ public class UsuarioService {
 
         return UsuarioResponseDTO.fromEntity(usuarioSalvo);
     }
+@Transactional
+public UsuarioResponseDTO cadastrarInterno(UsuarioInternoRequestDTO dto) {
+
+    if (dto.perfil() == PerfilUsuario.CIDADAO) {
+        throw new IllegalArgumentException(
+                "O cadastro interno permite apenas Servidor ou Gestor."
+        );
+    }
+
+    if (repository.existsByEmail(dto.email())) {
+        throw new IllegalArgumentException("E-mail já cadastrado.");
+    }
+
+    if (repository.existsByCpf(dto.cpf())) {
+        throw new IllegalArgumentException("CPF já cadastrado.");
+    }
+
+    String senhaCriptografada = passwordEncoder.encode(dto.senha());
+
+    Usuario usuario = new Usuario(
+            dto.nome(),
+            dto.email(),
+            dto.cpf(),
+            dto.celular(),
+            senhaCriptografada
+    );
+
+    usuario.setPerfil(dto.perfil());
+
+    Usuario usuarioSalvo = repository.save(usuario);
+
+    return UsuarioResponseDTO.fromEntity(usuarioSalvo);
+}
+
+@Transactional
+public UsuarioResponseDTO cadastrarPrimeiroGestor(
+        UsuarioInicialGestorRequestDTO dto,
+        String chaveInformada) {
+
+    if (repository.existsByPerfil(PerfilUsuario.GESTOR)) {
+        throw new IllegalStateException(
+                "O cadastro inicial já foi realizado."
+        );
+    }
+
+    if (chaveCadastroInicial == null || chaveCadastroInicial.isBlank()) {
+        throw new IllegalStateException(
+                "A chave de cadastro inicial não está configurada."
+        );
+    }
+
+    if (chaveInformada == null || !MessageDigest.isEqual(
+            chaveCadastroInicial.getBytes(StandardCharsets.UTF_8),
+            chaveInformada.getBytes(StandardCharsets.UTF_8))) {
+
+        throw new IllegalArgumentException(
+                "Chave de cadastro inicial inválida."
+        );
+    }
+
+    if (repository.existsByEmail(dto.email())) {
+        throw new IllegalArgumentException("E-mail já cadastrado.");
+    }
+
+    if (repository.existsByCpf(dto.cpf())) {
+        throw new IllegalArgumentException("CPF já cadastrado.");
+    }
+
+    String senhaCriptografada = passwordEncoder.encode(dto.senha());
+
+    Usuario usuario = new Usuario(
+            dto.nome(),
+            dto.email(),
+            dto.cpf(),
+            dto.celular(),
+            senhaCriptografada
+    );
+
+    usuario.setPerfil(PerfilUsuario.GESTOR);
+
+    Usuario usuarioSalvo = repository.save(usuario);
+
+    return UsuarioResponseDTO.fromEntity(usuarioSalvo);
+}
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listarTodos() {
@@ -89,6 +182,7 @@ public LoginResponseDTO login(LoginRequestDTO dto) {
             dto.senha(),
             usuario.getSenha()
     );
+
 
     if (!senhaCorreta) {
         throw new IllegalArgumentException(

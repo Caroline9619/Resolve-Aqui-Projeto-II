@@ -52,7 +52,9 @@ public class SecurityConfig {
     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
     .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
     .requestMatchers(HttpMethod.POST, "/api/usuarios/login").permitAll()
+    .requestMatchers(HttpMethod.POST, "/api/usuarios/primeiro-gestor").permitAll()
     .requestMatchers("/h2-console/**").permitAll()
+    .requestMatchers("/error").permitAll()
 
     // Cidadão, servidor e gestor
     .requestMatchers(HttpMethod.GET, "/api/orgaos").hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
@@ -68,9 +70,12 @@ public class SecurityConfig {
     .requestMatchers("/api/encaminhamentos/**").hasAnyRole("SERVIDOR", "GESTOR")
     .requestMatchers(HttpMethod.GET, "/api/ocorrencias").hasAnyRole("SERVIDOR", "GESTOR")
 
+    
     // Somente gestor
     .requestMatchers("/api/usuarios/**").hasRole("GESTOR")
     .requestMatchers(HttpMethod.POST, "/api/orgaos").hasRole("GESTOR")
+    .requestMatchers(HttpMethod.PUT, "/api/orgaos/**").hasRole("GESTOR")
+    .requestMatchers(HttpMethod.DELETE, "/api/orgaos/**").hasRole("GESTOR")
 
     // Demais rotas exigem autenticação
     .anyRequest().authenticated()

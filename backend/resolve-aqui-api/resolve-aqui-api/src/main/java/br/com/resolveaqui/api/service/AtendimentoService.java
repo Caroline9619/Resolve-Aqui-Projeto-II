@@ -2,15 +2,16 @@ package br.com.resolveaqui.api.service;
 
 import br.com.resolveaqui.api.dto.AtendimentoRequestDTO;
 import br.com.resolveaqui.api.dto.AtendimentoResponseDTO;
+import br.com.resolveaqui.api.enums.StatusOcorrencia;
 import br.com.resolveaqui.api.model.Atendimento;
+import br.com.resolveaqui.api.model.HistoricoOcorrencia;
 import br.com.resolveaqui.api.model.Ocorrencia;
 import br.com.resolveaqui.api.repository.AtendimentoRepository;
-import br.com.resolveaqui.api.repository.OcorrenciaRepository;
-import br.com.resolveaqui.api.model.HistoricoOcorrencia;
 import br.com.resolveaqui.api.repository.HistoricoOcorrenciaRepository;
+import br.com.resolveaqui.api.repository.OcorrenciaRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import br.com.resolveaqui.api.enums.StatusOcorrencia;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,14 +24,14 @@ public class AtendimentoService {
     private final HistoricoOcorrenciaRepository historicoRepository;
 
     public AtendimentoService(
-        AtendimentoRepository repository,
-        OcorrenciaRepository ocorrenciaRepository,
-        HistoricoOcorrenciaRepository historicoRepository) {
+            AtendimentoRepository repository,
+            OcorrenciaRepository ocorrenciaRepository,
+            HistoricoOcorrenciaRepository historicoRepository) {
 
-    this.repository = repository;
-    this.ocorrenciaRepository = ocorrenciaRepository;
-    this.historicoRepository = historicoRepository;
-}
+        this.repository = repository;
+        this.ocorrenciaRepository = ocorrenciaRepository;
+        this.historicoRepository = historicoRepository;
+    }
 
     @Transactional
     public AtendimentoResponseDTO cadastrar(
@@ -42,26 +43,78 @@ public class AtendimentoService {
                         "Ocorrência não encontrada."
                 ));
 
+        boolean decisaoGestao = "Gestão Municipal".equalsIgnoreCase(
+                dto.registradoPor() == null ? "" : dto.registradoPor().trim()
+        );
+
+        if (decisaoGestao) {
+
+            if (dto.tipoDecisao() == null || dto.tipoDecisao().isBlank()) {
+                throw new IllegalArgumentException(
+                        "Informe o tipo de decisão da Gestão Municipal."
+                );
+            }
+
+            if (dto.profissionalResponsavel() == null
+                    || dto.profissionalResponsavel().isBlank()) {
+                throw new IllegalArgumentException(
+                        "Informe o profissional responsável."
+                );
+            }
+
+            if (dto.prazoResolucao() == null) {
+                throw new IllegalArgumentException(
+                        "Informe o prazo de resolução."
+                );
+            }
+        }
+
         Atendimento atendimento = new Atendimento(
                 dto.descricao(),
                 LocalDateTime.now(),
                 ocorrencia
         );
 
+        atendimento.setTipoDecisao(dto.tipoDecisao());
+        atendimento.setProfissionalResponsavel(dto.profissionalResponsavel());
+        atendimento.setPrazoResolucao(dto.prazoResolucao());
+
+        String registradoPor = decisaoGestao
+                ? "Gestão Municipal"
+                : "Servidor";
+
+        atendimento.setRegistradoPor(registradoPor);
+
+        ocorrencia.setStatus(StatusOcorrencia.EM_ATENDIMENTO);
+        ocorrenciaRepository.save(ocorrencia);
+
+        String movimentacao;
+
+        if (decisaoGestao) {
+
+            movimentacao = "Decisão da Gestão Municipal: "
+                    + dto.tipoDecisao()
+                    + ". Providência: " + dto.descricao()
+                    + ". Profissional responsável: "
+                    + dto.profissionalResponsavel()
+                    + ". Prazo de resolução: "
+                    + dto.prazoResolucao();
+
+        } else {
+
+            movimentacao = "Atendimento iniciado: " + dto.descricao();
+        }
+
+        HistoricoOcorrencia historico = new HistoricoOcorrencia(
+                ocorrencia,
+                registradoPor,
+                movimentacao,
+                "Em atendimento"
+        );
+
+        historicoRepository.save(historico);
+
         Atendimento atendimentoSalvo = repository.save(atendimento);
-
-       ocorrencia.setStatus(StatusOcorrencia.EM_ATENDIMENTO);
-ocorrenciaRepository.save(ocorrencia);
-
-// Registra a movimentação no histórico
-HistoricoOcorrencia historico = new HistoricoOcorrencia(
-        ocorrencia,
-        "Servidor",
-        "Atendimento iniciado: " + dto.descricao(),
-        "Em atendimento"
-);
-
-historicoRepository.save(historico);
 
         return AtendimentoResponseDTO.fromEntity(atendimentoSalvo);
     }

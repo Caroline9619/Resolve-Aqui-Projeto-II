@@ -50,5 +50,57 @@ Projeto desenvolvido como parte das atividades do curso **Tecnologia em Sistemas
 
 
 ##  Licença
-
 Este projeto possui finalidade **acadêmica e educacional**.
+
+## Backend e Banco de Dados
+
+O projeto possui uma API REST desenvolvida com:
+
+- **Java 17** – linguagem de programação.
+- **Spring Boot** – desenvolvimento da API.
+- **Spring Security** – controle de autenticação e autorização.
+- **JWT** – autenticação por tokens.
+- **Spring Data JPA** – persistência de dados.
+- **H2 Database** – banco de dados utilizado no ambiente de desenvolvimento.
+- **Maven** – gerenciamento de dependências e compilação.
+
+## Como executar o projeto
+
+### 1. Executar o Backend
+
+1. Abra a pasta `backend/resolve-aqui-api/resolve-aqui-api` no terminal.
+2. Execute:
+
+```cmd
+mvnw.cmd spring-boot:run
+```
+
+A API será disponibilizada em:
+
+`http://localhost:8080`
+
+### 2. Executar o Frontend
+
+Abra o projeto no Visual Studio Code e utilize a extensão Live Server para executar a página:
+
+`frontend/html/login.html`
+
+### 3. Cadastro do primeiro Gestor
+
+O primeiro Gestor deve ser cadastrado durante a configuração inicial do sistema.
+
+1. Configure a variável de ambiente `CHAVE_CADASTRO_INICIAL` no terminal utilizado para iniciar o Backend.
+2. Execute o Backend.
+3. Acesse a página `frontend/html/primeiro-gestor.html` utilizando o Live Server.
+4. Informe os dados do Gestor e a chave secreta configurada.
+5. Após o cadastro, acesse o sistema pela tela de login.
+
+**Importante:** o cadastro inicial é permitido somente enquanto não existir nenhum usuário com perfil Gestor. Depois do primeiro cadastro, novas tentativas são bloqueadas automaticamente.
+
+A chave secreta não deve ser publicada no GitHub nem compartilhada no README.
+
+### 4. Cadastro de Servidores e Gestores
+
+Depois da criação do primeiro Gestor, os novos usuários internos devem ser cadastrados exclusivamente pelo painel de Gestão, na opção **Servidores e Gestores**.
+
+

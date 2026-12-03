@@ -17,3 +17,7 @@ hs_err_pid*.log
 
 # Configurações do VS Code
 .vscode/
+
+# Arquivos de configuração e credenciais locais
+*.local
+*.secret

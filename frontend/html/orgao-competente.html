@@ -1,10 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resolve Aqui - Órgão Competente</title>
+
+    <title>Resolve Aqui - Instituições Externas</title>
 
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -19,102 +21,158 @@
         <div class="card">
 
             <div class="icone-topo">
-                <i class="fa-solid fa-building"></i>
+                <i class="fa-solid fa-building-shield"></i>
             </div>
 
-            <h1>Órgão Competente</h1>
+            <h1>Gestão de Instituições Externas</h1>
 
             <p class="subtitulo">
-                Informe os dados do órgão ou empresa responsável pelo atendimento desta ocorrência.
+                Cadastre e gerencie instituições externas à Prefeitura
+                e encaminhe ocorrências aos órgãos responsáveis.
             </p>
 
-            <form id="formOrgao">
+            <!-- CADASTRO DE INSTITUIÇÕES -->
 
-                <div class="campo">
-                    <label for="nomeOrgao">Nome da Empresa ou Órgão</label>
-                    <input
-                        type="text"
-                        id="nomeOrgao"
-                        placeholder="Digite o nome oficial"
-                        required>
-                </div>
+            <section class="secao-instituicao">
 
-                <div class="campo">
+                <h2>
+                    <i class="fa-solid fa-building"></i>
+                    Cadastro de Instituições
+                </h2>
 
-                    <label>Tipo de Órgão</label>
+                <form id="formInstituicao">
 
-                    <div class="tipo-orgao">
+                    <input type="hidden" id="orgaoEdicaoId">
 
-                        <label class="opcao">
-
-                            <input
-                                type="radio"
-                                name="tipo"
-                                value="Público"
-                                required>
-
-                            <i class="fa-solid fa-landmark"></i>
-
-                            <span>Público</span>
-
+                    <div class="campo">
+                        <label for="nomeInstituicao">
+                            Nome da Instituição *
                         </label>
 
-                        <label class="opcao">
-
-                            <input
-                                type="radio"
-                                name="tipo"
-                                value="Privado">
-
-                            <i class="fa-solid fa-building"></i>
-
-                            <span>Privado</span>
-
-                        </label>
-
+                        <input
+                            type="text"
+                            id="nomeInstituicao"
+                            placeholder="Ex.: Polícia Militar"
+                            required>
                     </div>
 
+                    <div class="campo">
+                        <label for="tipoInstituicao">
+                            Tipo de Instituição *
+                        </label>
+
+                        <select id="tipoInstituicao" required>
+                            <option value="">Selecione o tipo</option>
+                            <option value="Segurança Pública">Segurança Pública</option>
+                            <option value="Emergências e Salvamento">Emergências e Salvamento</option>
+                            <option value="Abastecimento de Energia">Abastecimento de Energia</option>
+                            <option value="Abastecimento de Água">Abastecimento de Água</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="responsavel">
+                            Responsável ou Setor de Contato
+                        </label>
+
+                        <input
+                            type="text"
+                            id="responsavel"
+                            placeholder="Nome do responsável ou setor">
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefone">
+                            Telefone
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="telefone"
+                            placeholder="(00) 00000-0000">
+                    </div>
+
+                    <div class="campo">
+                        <label for="emailInstituicao">
+                            E-mail Institucional
+                        </label>
+
+                        <input
+                            type="email"
+                            id="emailInstituicao"
+                            placeholder="instituicao@email.com">
+                    </div>
+
+                    <div class="campo">
+                        <label for="endereco">
+                            Endereço
+                        </label>
+
+                        <input
+                            type="text"
+                            id="endereco"
+                            placeholder="Endereço da instituição">
+                    </div>
+
+                    <div class="campo">
+                        <label for="descricaoInstituicao">
+                            Descrição ou Observações
+                        </label>
+
+                        <textarea
+                            id="descricaoInstituicao"
+                            rows="3"
+                            placeholder="Informações adicionais sobre a instituição"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-principal" id="btnSalvarInstituicao">
+
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Salvar Instituição
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-cancelar oculto"
+                        id="btnCancelarEdicao">
+
+                        <i class="fa-solid fa-xmark"></i>
+                        Cancelar Edição
+
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- LISTA DE INSTITUIÇÕES -->
+
+            <section class="secao-instituicao">
+
+                <h2>
+                    <i class="fa-solid fa-list"></i>
+                    Instituições Cadastradas
+                </h2>
+
+                <div id="listaOrgaos">
+
+                    <p>Carregando instituições...</p>
+
                 </div>
 
-                <div class="campo">
-                    <label for="email">E-mail</label>
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="contato@orgao.gov.br"
-                        required>
-                </div>
+            </section>
 
-                <div class="campo">
-                    <label for="endereco">Endereço</label>
-                    <input
-                        type="text"
-                        id="endereco"
-                        placeholder="Informe o endereço"
-                        required>
-                </div>
+            
+            <!-- VOLTAR À GESTÃO -->
 
-                <div class="campo">
-                    <label for="telefone">Telefone</label>
-                    <input
-                        type="tel"
-                        id="telefone"
-                        placeholder="(00) 00000-0000"
-                        maxlength="15"
-                        required>
-                </div>
+            <a href="gestao-ocorrencias.html" class="btn-voltar">
 
-                <button
-                    type="submit"
-                    class="btn-principal">
+                <i class="fa-solid fa-arrow-left"></i>
+                Voltar à Gestão Municipal
 
-                    <i class="fa-solid fa-paper-plane"></i>
-
-                    Encaminhar ao Órgão Competente
-
-                </button>
-
-            </form>
+            </a>
 
         </div>
 

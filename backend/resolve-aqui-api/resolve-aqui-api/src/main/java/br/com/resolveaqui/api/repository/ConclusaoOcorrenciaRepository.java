@@ -7,4 +7,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ConclusaoOcorrenciaRepository
         extends JpaRepository<ConclusaoOcorrencia, Long> {
+
+    boolean existsByOcorrencia_Id(Long ocorrenciaId);
 }

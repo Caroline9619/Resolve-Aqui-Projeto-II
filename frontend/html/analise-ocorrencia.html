@@ -212,59 +212,130 @@
             </section>
 
 
-            <!-- PRAZO -->
+            
+<!-- SOLUÇÃO DO SERVIDOR -->
 
-            <section class="card">
+<section class="card">
 
-                <h2>
-                    <i class="fa-solid fa-calendar-days"></i>
-                    Prazo para Resolução
-                </h2>
+    <h2>
+        <i class="fa-solid fa-clipboard-check"></i>
+        Solução do Servidor / Secretaria Responsável
+    </h2>
 
-                <div class="campo">
+    <div class="campo">
 
-                    <label for="prazo">
-                        Definir prazo
-                    </label>
+        <label for="solucaoServidor">
+            Descreva a solução ou providência que será realizada
+        </label>
 
-                    <input
-                        type="date"
-                        id="prazo"
-                    >
+        <textarea
+            id="solucaoServidor"
+            rows="5"
+            placeholder="Descreva como a secretaria pretende resolver a ocorrência..."
+        ></textarea>
 
-                </div>
+    </div>
 
-            </section>
+</section>
 
 
-            <!-- GESTÃO MUNICIPAL -->
+<!-- RESPONSÁVEL E PRAZO -->
 
-            <section class="card encaminhamento">
+<section class="card">
 
-                <h2>
-                    <i class="fa-solid fa-building-columns"></i>
-                    Encaminhamento
-                </h2>
+    <h2>
+        <i class="fa-solid fa-user-clock"></i>
+        Profissional Responsável e Prazo
+    </h2>
 
-                <p>
-                    Para ocorrências de maior complexidade ou que necessitem
-                    de decisão administrativa, a demanda poderá ser encaminhada
-                    para a Gestão Municipal.
-                </p>
+    <div class="campo">
 
-                <button
-                    type="button"
-                    id="btnEncaminhar"
-                    class="btn-encaminhar"
-                >
+        <label for="profissionalResponsavel">
+            Nome do profissional responsável
+        </label>
 
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        <input
+            type="text"
+            id="profissionalResponsavel"
+            placeholder="Informe o nome do profissional responsável"
+        >
 
-                    Encaminhar para Gestão Municipal
+    </div>
 
-                </button>
+    <div class="campo">
 
-            </section>
+        <label for="prazo">
+            Data prevista para resolução
+        </label>
+
+        <input
+            type="date"
+            id="prazo"
+        >
+
+    </div>
+
+</section>
+
+
+<!-- DECISÃO DO SERVIDOR -->
+
+<section class="card encaminhamento">
+
+    <h2>
+        <i class="fa-solid fa-building-columns"></i>
+        Decisão sobre a Ocorrência
+    </h2>
+
+    <p>
+        Selecione como a ocorrência será tratada.
+        O encaminhamento à Gestão Municipal deve ocorrer
+        somente quando for necessária uma decisão superior.
+    </p>
+
+    <div class="campo">
+
+        <label for="decisao">
+            Como a ocorrência será tratada?
+        </label>
+
+        <select id="decisao">
+
+            <option value="">
+                Selecione uma opção
+            </option>
+
+            <option value="RESOLVER">
+                Resolução pelo servidor / secretaria
+            </option>
+
+            <option value="ENCAMINHAR">
+                Solicitar decisão da Gestão Municipal
+            </option>
+
+        </select>
+
+    </div>
+
+    <div class="campo" id="campoJustificativa" hidden>
+
+        <label for="justificativa">
+            Justificativa para encaminhamento à Gestão Municipal
+        </label>
+
+        <textarea
+            id="justificativa"
+            rows="4"
+            placeholder="Explique por que a ocorrência precisa de decisão superior..."
+        ></textarea>
+
+    </div>
+
+    <small id="orientacaoDecisao">
+        Defina a solução e o responsável antes de registrar a decisão.
+    </small>
+
+</section>
 
 
             <!-- HISTÓRICO -->

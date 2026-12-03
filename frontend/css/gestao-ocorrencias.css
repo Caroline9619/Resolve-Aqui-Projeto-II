@@ -559,3 +559,30 @@ tbody tr.linha-selecionada {
         font-size: 24px;
     }
 }
+
+/* BOTÃO CONCLUIR OCORRÊNCIA */
+.btn-concluir {
+    background: #198754;
+    color: #ffffff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: all 0.3s ease;
+}
+
+.btn-concluir:hover {
+    background: #146c43;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.20);
+}
+
+.btn-concluir i {
+    font-size: 15px;
+}

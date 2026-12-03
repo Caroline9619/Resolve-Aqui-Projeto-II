@@ -431,3 +431,39 @@ body{
     }
 
 }
+
+/* CAMPOS DE TEXTO DA ANÁLISE */
+
+.campo textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #333333;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo textarea:focus {
+    border-color: #12355b;
+    box-shadow: 0 0 0 3px rgba(18, 53, 91, 0.12);
+}
+
+.campo textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* ESPAÇAMENTO DOS CAMPOS */
+
+.campo label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #12355b;
+}

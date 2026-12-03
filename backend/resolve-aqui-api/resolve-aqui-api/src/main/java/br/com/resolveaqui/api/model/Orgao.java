@@ -1,3 +1,4 @@
+
 package br.com.resolveaqui.api.model;
 
 import jakarta.persistence.*;
@@ -10,7 +11,7 @@ public class Orgao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 150)
     private String nome;
 
     @Column(nullable = false, length = 100)
@@ -18,6 +19,18 @@ public class Orgao {
 
     @Column(length = 200)
     private String descricao;
+
+    @Column(length = 150)
+    private String responsavel;
+
+    @Column(length = 20)
+    private String telefone;
+
+    @Column(length = 150)
+    private String email;
+
+    @Column(length = 250)
+    private String endereco;
 
     public Orgao() {
     }
@@ -54,5 +67,37 @@ public class Orgao {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public String getResponsavel() {
+        return responsavel;
+    }
+
+    public void setResponsavel(String responsavel) {
+        this.responsavel = responsavel;
+    }
+
+    public String getTelefone() {
+        return telefone;
+    }
+
+    public void setTelefone(String telefone) {
+        this.telefone = telefone;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getEndereco() {
+        return endereco;
+    }
+
+    public void setEndereco(String endereco) {
+        this.endereco = endereco;
     }
 }
