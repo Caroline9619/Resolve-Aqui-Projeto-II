@@ -97,8 +97,6 @@ O primeiro Gestor deve ser cadastrado durante a configuração inicial do sistem
 
 **Importante:** o cadastro inicial é permitido somente enquanto não existir nenhum usuário com perfil Gestor. Depois do primeiro cadastro, novas tentativas são bloqueadas automaticamente.
 
-A chave secreta não deve ser publicada no GitHub nem compartilhada no README.
-
 ### 4. Cadastro de Servidores e Gestores
 
 Depois da criação do primeiro Gestor, os novos usuários internos devem ser cadastrados exclusivamente pelo painel de Gestão, na opção **Servidores e Gestores**.
