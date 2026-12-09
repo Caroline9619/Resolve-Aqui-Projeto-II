@@ -408,3 +408,277 @@ input[type="radio"]{
 .btn-concluir i {
     font-size: 15px;
 }
+
+/* AJUSTES RESPONSIVOS PARA CELULARES */
+
+@media (max-width: 480px) {
+
+    .sidebar {
+        width: 100%;
+        padding: 18px 12px;
+    }
+
+    .logo-area {
+        margin-bottom: 20px;
+    }
+
+    .logo-area img {
+        width: 105px;
+        max-width: 100%;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .sidebar nav a {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .alertas-card {
+        margin-top: 20px;
+        padding: 14px;
+    }
+
+    .conteudo {
+        width: 100%;
+        padding: 20px 10px;
+    }
+
+    .conteudo h1 {
+        font-size: 22px;
+    }
+
+    .subtitulo {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .filtros-card,
+    .tabela-card {
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .filtros {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .campo select {
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .tabela-card {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 600px;
+    }
+
+    th,
+    td {
+        padding: 11px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .area-analisar {
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .btn-analisar,
+    .btn-concluir {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        padding: 12px;
+        font-size: 14px;
+    }
+}
+
+/* ORGANIZAÇÃO DAS ÁREAS DE OCORRÊNCIAS */
+
+.tabela-card {
+    background: #ffffff;
+    padding: 22px;
+    margin-top: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tabela-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    color: #163b70;
+    font-size: 18px;
+}
+
+.tabela-card h2 span {
+    background: #e8eef7;
+    color: #163b70;
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.tabela-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabela-card table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.tabela-card th,
+.tabela-card td {
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+.tabela-card th {
+    background: #f4f7fb;
+    color: #163b70;
+}
+
+.tabela-card tbody tr:hover {
+    background: #f7f9fc;
+}
+
+.area-analisar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+@media (max-width: 768px) {
+
+    .tabela-card {
+        padding: 15px;
+    }
+
+    .tabela-card h2 {
+        font-size: 16px;
+        flex-wrap: wrap;
+    }
+
+    .area-analisar {
+        flex-direction: column;
+    }
+
+    .area-analisar button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .tabela-card {
+        padding: 12px;
+    }
+
+    .tabela-card h2 {
+        font-size: 15px;
+    }
+}
+
+/* PAINÉIS RECOLHÍVEIS DE OCORRÊNCIAS */
+
+.painel-ocorrencias {
+    padding: 0;
+    overflow: hidden;
+}
+
+.painel-ocorrencias summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+    color: #163b70;
+    font-size: 17px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.painel-ocorrencias summary::-webkit-details-marker {
+    display: none;
+}
+
+.painel-ocorrencias summary::after {
+    content: "\f078";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    margin-left: auto;
+    font-size: 13px;
+    transition: transform 0.2s;
+}
+
+.painel-ocorrencias:not([open]) summary::after {
+    transform: rotate(-90deg);
+}
+
+.painel-ocorrencias summary:hover {
+    background: #f4f7fb;
+}
+
+.painel-ocorrencias summary span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.painel-ocorrencias .contador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 20px;
+    background: #e8eef7;
+    color: #163b70;
+    font-size: 13px;
+}
+
+.painel-ocorrencias .tabela-scroll {
+    padding: 0 20px 20px;
+}
+
+.painel-ocorrencias[open] summary {
+    border-bottom: 1px solid #e5eaf0;
+}
+
+@media (max-width: 480px) {
+
+    .painel-ocorrencias summary {
+        padding: 16px 12px;
+        font-size: 15px;
+    }
+
+    .painel-ocorrencias .tabela-scroll {
+        padding: 0 12px 12px;
+    }
+
+}

@@ -14,6 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import br.com.resolveaqui.api.model.Usuario;
 import br.com.resolveaqui.api.repository.UsuarioRepository;
+import br.com.resolveaqui.api.repository.SolicitacaoExclusaoRepository;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -25,13 +26,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UsuarioRepository usuarioRepository;
+    private final SolicitacaoExclusaoRepository solicitacaoRepository;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            SolicitacaoExclusaoRepository solicitacaoRepository) {
 
         this.jwtService = jwtService;
         this.usuarioRepository = usuarioRepository;
+        this.solicitacaoRepository = solicitacaoRepository;
     }
 
     @Override
@@ -63,6 +67,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     Usuario usuario = usuarioEncontrado.get();
 
+                    boolean exclusaoAprovada =
+                            solicitacaoRepository.existsByUsuarioIdAndStatus(
+                                    usuario.getId(), "APROVADA");
+
+                    if (exclusaoAprovada) {
+                        SecurityContextHolder.clearContext();
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+
                     var autoridade = new SimpleGrantedAuthority(
                             "ROLE_" + usuario.getPerfil().name()
                     );
@@ -81,9 +95,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     SecurityContextHolder.getContext()
                             .setAuthentication(autenticacao);
-                            System.out.println("USUÁRIO AUTENTICADO: " + usuario.getEmail());
-System.out.println("PERFIL DO USUÁRIO: " + usuario.getPerfil());
-System.out.println("AUTORIDADE: " + autoridade.getAuthority());
                 }
             }
 

@@ -55,13 +55,20 @@
                     <p>Ocorrências atrasadas</p> 
                 </div> 
             </div> 
-            <div class="alerta-item vencimento"> 
-                <i class="fa-solid fa-clock"></i> 
-                <div> 
-                    <strong id="qtdVencendo">2</strong> 
-                    <p>Próximas do vencimento</p> 
-                </div> 
-            </div> 
+            
+<div class="alerta-item vencimento">
+    <i class="fa-solid fa-clock"></i>
+    <div>
+        <strong id="qtdVencendo">2</strong>
+        <p>Próximas do vencimento</p>
+    </div>
+</div>
+
+<button id="btnVerAtrasadasGestao" class="btn-alertas">
+    <i class="fa-solid fa-arrow-down"></i>
+    Ver atrasadas
+</button>
+ 
         </div> 
     </aside> 
 
@@ -73,33 +80,190 @@
         </div> 
 
         <!-- TABELA --> 
-        <div class="card"> 
-            <div class="titulo-secao"> 
-                <h2> 
-                    <i class="fa-solid fa-list-check"></i> 
-                    Ocorrências Encaminhadas à Gestão 
-                </h2> 
-            </div> 
+        
+<!-- LISTAGEM DE OCORRÊNCIAS POR SITUAÇÃO -->
 
-            <div class="tabela-container"> 
-                <table id="tabelaOcorrencias"> 
-                    <thead> 
-                        <tr> 
-                            <th></th> 
-                            <th>Protocolo</th> 
-                            <th>Descrição</th> 
-                            <th>Endereço</th> 
-                            <th>Anexos</th> 
-                            <th>Prioridade</th> 
-                            <th>Status</th> 
-                        </tr> 
-                    </thead>                        
-<tbody id="corpoTabelaOcorrencias">
-</tbody>
+<!-- AGUARDANDO ANÁLISE -->
+<details class="card painel-ocorrencias" open>
 
-                </table> 
-            </div> 
-        </div> 
+    <summary>
+        <span>
+            <i class="fa-solid fa-inbox"></i>
+            Aguardando análise da Gestão
+        </span>
+        <span class="contador" id="qtdAguardandoGestao">0</span>
+    </summary>
+
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Protocolo</th>
+                    <th>Descrição</th>
+                    <th>Endereço</th>
+                    <th>Anexos</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaAguardandoGestao"></tbody>
+        </table>
+    </div>
+
+</details>
+
+<!-- ENCAMINHADAS -->
+<details class="card painel-ocorrencias">
+
+    <summary>
+        <span>
+            <i class="fa-solid fa-share-from-square"></i>
+            Ocorrências encaminhadas
+        </span>
+        <span class="contador" id="qtdEncaminhadasGestao">0</span>
+    </summary>
+
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Protocolo</th>
+                    <th>Descrição</th>
+                    <th>Endereço</th>
+                    <th>Anexos</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaEncaminhadasGestao"></tbody>
+        </table>
+    </div>
+
+</details>
+
+<!-- EM ATENDIMENTO -->
+<details class="card painel-ocorrencias">
+
+    <summary>
+        <span>
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            Ocorrências em atendimento
+        </span>
+        <span class="contador" id="qtdAtendimentoGestao">0</span>
+    </summary>
+
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Protocolo</th>
+                    <th>Descrição</th>
+                    <th>Endereço</th>
+                    <th>Anexos</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaAtendimentoGestao"></tbody>
+        </table>
+    </div>
+
+</details>
+
+<!-- ATRASADAS -->
+<details class="card painel-ocorrencias" id="secaoAtrasadasGestao">
+
+    <summary>
+        <span>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Ocorrências atrasadas
+        </span>
+        <span class="contador" id="qtdListaAtrasadasGestao">0</span>
+    </summary>
+
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Protocolo</th>
+                    <th>Descrição</th>
+                    <th>Endereço</th>
+                    <th>Anexos</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaAtrasadasGestao"></tbody>
+        </table>
+    </div>
+
+</details>
+
+<!-- CONCLUÍDAS -->
+<details class="card painel-ocorrencias">
+
+    <summary>
+        <span>
+            <i class="fa-solid fa-box-archive"></i>
+            Ocorrências concluídas
+        </span>
+        <span class="contador" id="qtdConcluidasGestao">0</span>
+    </summary>
+
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Protocolo</th>
+                    <th>Descrição</th>
+                    <th>Endereço</th>
+                    <th>Anexos</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaConcluidasGestao"></tbody>
+        </table>
+    </div>
+
+</details>
+
+
+<!-- SOLICITAÇÕES DE EXCLUSÃO DE CONTA -->
+<details class="card painel-ocorrencias">
+
+    <summary>
+        <span>
+            <i class="fa-solid fa-user-xmark"></i>
+            Solicitações de Exclusão de Conta
+        </span>
+        <span class="contador" id="qtdSolicitacoesExclusao">0</span>
+    </summary>
+
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Protocolo</th>
+                    <th>Data da solicitação</th>
+                    <th>Motivo</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody id="tabelaSolicitacoesExclusao">
+            </tbody>
+        </table>
+    </div>
+
+</details>
+
 
         <!-- PAINEL --> 
         <div class="card"> 

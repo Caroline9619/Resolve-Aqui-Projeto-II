@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resolve Aqui - Solicitar Exclusão de Conta</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../css/configuracoes.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="logo-area">
+                <img src="../img/logo.png" alt="Resolve Aqui">
+            </div>
+
+            <nav>
+                <a href="configuracoes.html">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Voltar às Configurações</span>
+                </a>
+
+                <a href="login.html">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sair</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <main class="conteudo">
+
+            <div class="cabecalho">
+                <h1>Solicitar Exclusão de Conta</h1>
+                <p>Consulte as orientações antes de solicitar a exclusão da sua conta.</p>
+            </div>
+
+            <div class="card">
+
+                <div class="titulo-secao">
+                    <h2>
+                        <i class="fa-solid fa-circle-info"></i>
+                        Sobre a solicitação
+                    </h2>
+                </div>
+
+                <p class="texto-privacidade">
+                    Esta opção permitirá que o usuário solicite a exclusão
+                    de sua conta no Resolve Aqui.
+                </p>
+
+                <p class="texto-privacidade">
+                    A solicitação deverá ser analisada pelos responsáveis
+                    pela plataforma, considerando as obrigações legais
+                    e as regras aplicáveis à conservação de informações.
+                </p>
+
+            </div>
+
+            <div class="card">
+
+                <div class="titulo-secao">
+                    <h2>
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        Atenção antes de continuar
+                    </h2>
+                </div>
+
+                <div class="lista-configuracoes">
+
+                    <div class="config-item">
+                        <div>
+                            <strong>Perda de acesso</strong>
+                            <p>A exclusão da conta poderá impedir o acesso às funcionalidades vinculadas ao usuário.</p>
+                        </div>
+                        <i class="fa-solid fa-user-lock icone-seguranca"></i>
+                    </div>
+
+                    <div class="config-item">
+                        <div>
+                            <strong>Histórico de ocorrências</strong>
+                            <p>As informações relacionadas às ocorrências poderão estar sujeitas a regras de conservação.</p>
+                        </div>
+                        <i class="fa-solid fa-clock-rotate-left icone-seguranca"></i>
+                    </div>
+
+                    <div class="config-item">
+                        <div>
+                            <strong>Análise da solicitação</strong>
+                            <p>O pedido não representa exclusão imediata. Ele deverá passar por análise dos responsáveis.</p>
+                        </div>
+                        <i class="fa-solid fa-clipboard-check icone-seguranca"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <div class="titulo-secao">
+                    <h2>
+                        <i class="fa-solid fa-file-pen"></i>
+                        Formulário de solicitação
+                    </h2>
+                </div>
+
+                <form id="formExclusao">
+
+                    <div class="campo">
+                        <label for="motivoExclusao">Motivo da solicitação</label>
+
+                        <textarea
+                            id="motivoExclusao"
+                            name="motivoExclusao"
+                            rows="5"
+                            placeholder="Se desejar, informe o motivo da solicitação."></textarea>
+                    </div>
+
+                    <div class="config-item">
+                        <div>
+                            <strong>Confirmação da solicitação</strong>
+                            <p>Confirmo que desejo solicitar a exclusão da minha conta e compreendo as orientações apresentadas.</p>
+                        </div>
+
+                        <input
+                            type="checkbox"
+                            id="confirmarExclusao"
+                            name="confirmarExclusao">
+                    </div>
+
+                    <div class="acoes-formulario">
+                        <a href="configuracoes.html" class="btn-voltar">
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn-salvar" id="btnSolicitarExclusao">
+    <i class="fa-solid fa-trash-can"></i>
+    Solicitar exclusão
+</button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="card informacao-idioma">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                <div>
+                    <strong>Proteção dos seus dados</strong>
+
+                    <p>
+                        A solicitação deverá respeitar os direitos do titular
+                        previstos na Lei Geral de Proteção de Dados Pessoais
+                        (Lei nº 13.709/2018), inclusive as hipóteses legais
+                        de conservação de informações.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="acoes-formulario">
+
+                <a href="configuracoes.html" class="btn-voltar">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Voltar às Configurações
+                </a>
+
+            </div>
+
+        </main>
+
+    </div>
+
+<script src="../js/solicitar-exclusao.js"></script>
+
+</body>
+</html>

@@ -210,3 +210,90 @@ padding:25px;
 
     transition: 0.2s;
 }
+
+/* AJUSTES RESPONSIVOS PARA CELULARES */
+
+@media (max-width: 480px) {
+
+    .sidebar {
+        padding: 18px 12px;
+    }
+
+    .logo-area {
+        margin-bottom: 20px;
+    }
+
+    .logo-area img {
+        width: 105px;
+        max-width: 100%;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .sidebar nav a {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    .conteudo {
+        width: 100%;
+        padding: 15px 10px;
+    }
+
+    .card {
+        padding: 22px 15px;
+        border-radius: 10px;
+    }
+
+    .card h1 {
+        font-size: 22px;
+    }
+
+    .subtitulo {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .protocolo-box {
+        padding: 14px;
+        margin-bottom: 20px;
+    }
+
+    .protocolo-box strong {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .tabela-container {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    th,
+    td {
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .btn-principal {
+        min-height: 50px;
+        height: auto;
+        padding: 12px;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .btn-voltar {
+        width: 100%;
+        padding: 12px;
+        font-size: 13px;
+    }
+}

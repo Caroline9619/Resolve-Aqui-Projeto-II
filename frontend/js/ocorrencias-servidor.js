@@ -2,6 +2,8 @@
 const API_URL = "http://localhost:8080";
 
 let ocorrencias = [];
+let analisesServidor = [];
+let atendimentos = [];
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -19,7 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
     categoria.addEventListener("change", aplicarFiltros);
     status.addEventListener("change", aplicarFiltros);
 
-    // ABRIR ANÁLISE DA OCORRÊNCIA SELECIONADA
+    // ANALISAR OCORRÊNCIA
     btnAnalisar.addEventListener("click", function () {
 
         const selecionada = document.querySelector(
@@ -27,7 +29,25 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (!selecionada) {
-            alert("Selecione uma demanda para analisar.");
+            alert("Selecione uma ocorrência para analisar.");
+            return;
+        }
+
+        const ocorrencia = ocorrencias.find(
+            item => String(item.id) === String(selecionada.value)
+        );
+
+        if (!ocorrencia) {
+            alert("Não foi possível localizar a ocorrência.");
+            return;
+        }
+
+        if (
+            ocorrencia.status !== "REGISTRADA" &&
+            ocorrencia.status !== "RECEBIDA" &&
+            ocorrencia.status !== "EM_ANALISE"
+        ) {
+            alert("Esta ocorrência não está disponível para análise.");
             return;
         }
 
@@ -44,98 +64,287 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.href = "analise-ocorrencia.html";
     });
 
-// CONCLUIR OCORRÊNCIA
-btnConcluir.addEventListener("click", async function () {
+    // CONCLUIR OCORRÊNCIA
+    btnConcluir.addEventListener("click", async function () {
 
-    const selecionada = document.querySelector(
-        'input[name="demandaSelecionada"]:checked'
-    );
+        const selecionada = document.querySelector(
+            'input[name="demandaSelecionada"]:checked'
+        );
 
-    if (!selecionada) {
-        alert("Selecione uma ocorrência para concluir.");
-        return;
-    }
-
-    const ocorrencia = ocorrencias.find(
-        item => String(item.id) === String(selecionada.value)
-    );
-
-    if (!ocorrencia) {
-        alert("Não foi possível localizar a ocorrência.");
-        return;
-    }
-
-    if (ocorrencia.status !== "EM_ATENDIMENTO") {
-        alert("O servidor só pode concluir ocorrências que estejam em atendimento.");
-        return;
-    }
-
-    const resultado = prompt(
-        "Descreva a solução realizada para concluir esta ocorrência:"
-    );
-
-    if (resultado === null) {
-        return;
-    }
-
-    if (!resultado.trim()) {
-        alert("Informe a solução realizada.");
-        return;
-    }
-
-    const token = localStorage.getItem("token");
-
-    try {
-
-        const resposta = await fetch(`${API_URL}/api/conclusoes`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                resultado: resultado.trim(),
-                ocorrenciaId: ocorrencia.id,
-                concluidoPor: "Servidor"
-            })
-        });
-
-        if (!resposta.ok) {
-            const mensagem = await resposta.text();
-            throw new Error(mensagem || "Não foi possível concluir a ocorrência.");
+        if (!selecionada) {
+            alert("Selecione uma ocorrência para concluir.");
+            return;
         }
 
-        alert("Ocorrência concluída com sucesso!");
+        const ocorrencia = ocorrencias.find(
+            item => String(item.id) === String(selecionada.value)
+        );
 
-        await carregarOcorrencias();
+        if (!ocorrencia) {
+            alert("Não foi possível localizar a ocorrência.");
+            return;
+        }
 
-    } catch (erro) {
+        if (ocorrencia.status !== "EM_ATENDIMENTO") {
+            alert("O servidor só pode concluir ocorrências que estejam em atendimento.");
+            return;
+        }
 
-        console.error("Erro ao concluir ocorrência:", erro);
-        alert("Erro ao concluir ocorrência: " + erro.message);
+        const resultado = prompt(
+            "Descreva a solução realizada para concluir esta ocorrência:"
+        );
 
-    }
+        if (resultado === null) {
+            return;
+        }
+
+        if (!resultado.trim()) {
+            alert("Informe a solução realizada.");
+            return;
+        }
+
+        const token = localStorage.getItem("token");
+
+        try {
+
+            btnConcluir.disabled = true;
+            btnConcluir.textContent = "Concluindo...";
+
+            const resposta = await fetch(`${API_URL}/api/conclusoes`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    resultado: resultado.trim(),
+                    ocorrenciaId: ocorrencia.id,
+                    concluidoPor: "Servidor"
+                })
+            });
+
+            if (!resposta.ok) {
+                const mensagem = await resposta.text();
+                throw new Error(
+                    mensagem || "Não foi possível concluir a ocorrência."
+                );
+            }
+
+            localStorage.setItem("resultadoServidor", JSON.stringify({
+                categoria: ocorrencia.categoria || "Não informada",
+                protocolo: ocorrencia.protocolo || "",
+                cidadao: ocorrencia.nomeCidadao ||
+                         ocorrencia.nomeUsuario ||
+                         "Não informado",
+                status: "Concluída",
+                encaminhado: false,
+                resultado: resultado.trim()
+            }));
+
+            alert("Ocorrência concluída com sucesso!");
+
+            window.location.href = "resultado-analise-servidor.html";
+
+        } catch (erro) {
+
+            console.error("Erro ao concluir ocorrência:", erro);
+            alert("Erro ao concluir ocorrência: " + erro.message);
+
+            btnConcluir.disabled = false;
+            btnConcluir.textContent = "Concluir Ocorrência";
+
+        }
+
+    });
+
+    // VISUALIZAR OCORRÊNCIAS ATRASADAS
+   btnPrioridades.addEventListener("click", function () {
+
+    const secaoAtrasadas = document.getElementById("secaoAtrasadas");
+
+    secaoAtrasadas.open = true;
+
+    secaoAtrasadas.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 
 });
 
-    btnPrioridades.addEventListener("click", function () {
-        document.querySelector(".filtros-card").scrollIntoView({
-            behavior: "smooth"
-        });
-    });
-
     // ATUALIZAÇÃO AUTOMÁTICA
     setInterval(function () {
+
         if (!document.hidden) {
             carregarOcorrencias();
         }
+
     }, 10000);
 
 });
 
 
-// BUSCAR OCORRÊNCIAS NA API
+// BUSCAR ANÁLISES
+async function carregarAnalisesServidor() {
 
+    const token = localStorage.getItem("token");
+
+    const resposta = await fetch(`${API_URL}/api/analises`, {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!resposta.ok) {
+        throw new Error("Não foi possível carregar os prazos das análises.");
+    }
+
+    analisesServidor = await resposta.json();
+
+}
+
+
+// BUSCAR ATENDIMENTOS
+async function carregarAtendimentos() {
+
+    const token = localStorage.getItem("token");
+
+    const resposta = await fetch(`${API_URL}/api/atendimentos`, {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!resposta.ok) {
+        throw new Error("Não foi possível carregar os prazos dos atendimentos.");
+    }
+
+    atendimentos = await resposta.json();
+
+}
+
+
+// OBTER PRAZOS POR OCORRÊNCIA
+function obterPrazosPorOcorrencia() {
+
+    const prazos = new Map();
+
+    analisesServidor.forEach(function (analise) {
+
+        if (!analise.prazoResolucao || !analise.ocorrenciaId) {
+            return;
+        }
+
+        const id = String(analise.ocorrenciaId);
+        const prazoAtual = prazos.get(id);
+
+        if (!prazoAtual || analise.prazoResolucao > prazoAtual) {
+            prazos.set(id, analise.prazoResolucao);
+        }
+
+    });
+
+    atendimentos
+        .filter(atendimento =>
+            atendimento.registradoPor === "Gestão Municipal"
+        )
+        .forEach(function (atendimento) {
+
+            if (!atendimento.prazoResolucao || !atendimento.ocorrenciaId) {
+                return;
+            }
+
+            const id = String(atendimento.ocorrenciaId);
+            const prazoAtual = prazos.get(id);
+
+            if (!prazoAtual || atendimento.prazoResolucao > prazoAtual) {
+                prazos.set(id, atendimento.prazoResolucao);
+            }
+
+        });
+
+    return prazos;
+
+}
+
+
+// VERIFICAR SE O PRAZO ESTÁ ATRASADO
+function prazoEstaAtrasado(ocorrencia, prazos) {
+
+    if (ocorrencia.status === "CONCLUIDA") {
+        return false;
+    }
+
+    const prazo = prazos.get(String(ocorrencia.id));
+
+    if (!prazo) {
+        return false;
+    }
+
+    const partes = prazo.split("-");
+
+    const dataPrazo = new Date(
+        Number(partes[0]),
+        Number(partes[1]) - 1,
+        Number(partes[2])
+    );
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    return dataPrazo < hoje;
+
+}
+
+
+// ATUALIZAR ALERTAS
+function atualizarAlertas() {
+
+    const prazos = obterPrazosPorOcorrencia();
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    const limiteProximo = new Date(hoje);
+    limiteProximo.setDate(limiteProximo.getDate() + 3);
+
+    let atrasadas = 0;
+    let vencendo = 0;
+
+    ocorrencias.forEach(function (ocorrencia) {
+
+        if (ocorrencia.status === "CONCLUIDA") {
+            return;
+        }
+
+        const prazo = prazos.get(String(ocorrencia.id));
+
+        if (!prazo) {
+            return;
+        }
+
+        const partes = prazo.split("-");
+
+        const dataPrazo = new Date(
+            Number(partes[0]),
+            Number(partes[1]) - 1,
+            Number(partes[2])
+        );
+
+        if (dataPrazo < hoje) {
+            atrasadas++;
+        } else if (dataPrazo <= limiteProximo) {
+            vencendo++;
+        }
+
+    });
+
+    document.getElementById("qtdAtrasadas").textContent = atrasadas;
+    document.getElementById("qtdVencendo").textContent = vencendo;
+
+}
+
+
+// CARREGAR OCORRÊNCIAS DA API
 async function carregarOcorrencias() {
 
     const token = localStorage.getItem("token");
@@ -154,7 +363,14 @@ async function carregarOcorrencias() {
         ? selecionada.dataset.protocolo
         : null;
 
+    const idSelecionado = selecionada
+        ? selecionada.value
+        : null;
+
     try {
+
+        await carregarAnalisesServidor();
+        await carregarAtendimentos();
 
         const resposta = await fetch(`${API_URL}/api/ocorrencias`, {
             method: "GET",
@@ -177,25 +393,39 @@ async function carregarOcorrencias() {
 
         ocorrencias = await resposta.json();
 
-        aplicarFiltros(protocoloSelecionado);
+        atualizarAlertas();
+
+        aplicarFiltros(protocoloSelecionado, idSelecionado);
 
     } catch (erro) {
 
         console.error("Erro ao carregar ocorrências:", erro);
 
-        const tabela = document.getElementById("tabelaOcorrencias");
+        const tabelas = [
+            "tabelaRegistradas",
+            "tabelaEmAnalise",
+            "tabelaEncaminhadas",
+            "tabelaEmAtendimento",
+            "tabelaAtrasadas",
+            "tabelaConcluidas"
+        ];
 
-        tabela.innerHTML = `
-            <tr>
-                <td colspan="5">${erro.message}</td>
-            </tr>
-        `;
+        tabelas.forEach(function (id) {
+
+            document.getElementById(id).innerHTML = `
+                <tr>
+                    <td colspan="5">${erro.message}</td>
+                </tr>
+            `;
+
+        });
+
     }
+
 }
 
 
 // FORMATAR PRIORIDADE
-
 function formatarPrioridade(valor) {
 
     const prioridades = {
@@ -206,11 +436,11 @@ function formatarPrioridade(valor) {
     };
 
     return prioridades[valor] || valor || "Não informada";
+
 }
 
 
 // FORMATAR STATUS
-
 function formatarStatus(valor) {
 
     const status = {
@@ -223,12 +453,15 @@ function formatarStatus(valor) {
     };
 
     return status[valor] || valor || "Não informado";
+
 }
 
 
-// APLICAR FILTROS
-
-function aplicarFiltros(protocoloSelecionado = null) {
+// APLICAR FILTROS E DISTRIBUIR AS OCORRÊNCIAS
+function aplicarFiltros(
+    protocoloSelecionado = null,
+    idSelecionado = null
+) {
 
     const prioridade = document.getElementById("filtroPrioridade").value;
     const categoria = document.getElementById("filtroCategoria").value;
@@ -240,7 +473,7 @@ function aplicarFiltros(protocoloSelecionado = null) {
         .toLowerCase()
         .trim();
 
-    const filtradas = ocorrencias.filter(ocorrencia => {
+    const filtradas = ocorrencias.filter(function (ocorrencia) {
 
         const prioridadeOcorrencia =
             formatarPrioridade(ocorrencia.prioridade);
@@ -261,17 +494,62 @@ function aplicarFiltros(protocoloSelecionado = null) {
             normalizar(statusOcorrencia) === normalizar(status);
 
         return prioridadeOK && categoriaOK && statusOK;
+
     });
 
-    montarTabela(filtradas, protocoloSelecionado);
+    const prazos = obterPrazosPorOcorrencia();
+
+    const registradas = filtradas.filter(item =>
+        item.status === "REGISTRADA" ||
+        item.status === "RECEBIDA"
+    );
+
+    const emAnalise = filtradas.filter(item =>
+        item.status === "EM_ANALISE"
+    );
+
+    const encaminhadas = filtradas.filter(item =>
+        item.status === "ENCAMINHADA"
+    );
+
+    const emAtendimento = filtradas.filter(item =>
+        item.status === "EM_ATENDIMENTO"
+    );
+
+    const concluidas = filtradas.filter(item =>
+        item.status === "CONCLUIDA"
+    );
+
+    const atrasadas = filtradas.filter(item =>
+        prazoEstaAtrasado(item, prazos)
+    );
+
+    montarTabela("tabelaRegistradas", registradas, protocoloSelecionado, idSelecionado);
+    montarTabela("tabelaEmAnalise", emAnalise, protocoloSelecionado, idSelecionado);
+    montarTabela("tabelaEncaminhadas", encaminhadas, protocoloSelecionado, idSelecionado);
+    montarTabela("tabelaEmAtendimento", emAtendimento, protocoloSelecionado, idSelecionado);
+    montarTabela("tabelaAtrasadas", atrasadas, protocoloSelecionado, idSelecionado);
+    montarTabela("tabelaConcluidas", concluidas, protocoloSelecionado, idSelecionado);
+
+    document.getElementById("qtdRegistradas").textContent = registradas.length;
+    document.getElementById("qtdEmAnalise").textContent = emAnalise.length;
+    document.getElementById("qtdEncaminhadas").textContent = encaminhadas.length;
+    document.getElementById("qtdEmAtendimento").textContent = emAtendimento.length;
+    document.getElementById("qtdListaAtrasadas").textContent = atrasadas.length;
+    document.getElementById("qtdConcluidas").textContent = concluidas.length;
+
 }
 
 
-// MONTAR TABELA
+// MONTAR CADA TABELA
+function montarTabela(
+    idTabela,
+    lista,
+    protocoloSelecionado = null,
+    idSelecionado = null
+) {
 
-function montarTabela(lista, protocoloSelecionado = null) {
-
-    const tabela = document.getElementById("tabelaOcorrencias");
+    const tabela = document.getElementById(idTabela);
 
     tabela.innerHTML = "";
 
@@ -286,10 +564,9 @@ function montarTabela(lista, protocoloSelecionado = null) {
         return;
     }
 
-    lista.forEach(ocorrencia => {
+    lista.forEach(function (ocorrencia) {
 
         const protocolo = ocorrencia.protocolo || "";
-
         const prioridade = formatarPrioridade(ocorrencia.prioridade);
         const status = formatarStatus(ocorrencia.status);
 
@@ -302,7 +579,10 @@ function montarTabela(lista, protocoloSelecionado = null) {
                     name="demandaSelecionada"
                     value="${ocorrencia.id}"
                     data-protocolo="${protocolo}"
-                    ${protocolo === protocoloSelecionado ? "checked" : ""}
+                    ${String(ocorrencia.id) === String(idSelecionado) ||
+                      (!idSelecionado && protocolo === protocoloSelecionado)
+                        ? "checked"
+                        : ""}
                 >
             </td>
 
@@ -324,5 +604,7 @@ function montarTabela(lista, protocoloSelecionado = null) {
         `;
 
         tabela.appendChild(linha);
+
     });
+
 }

@@ -131,3 +131,65 @@ body {
         width: 100%;
     }
 }
+
+/* AJUSTES PARA CELULARES */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 15px 10px;
+        align-items: flex-start;
+    }
+
+    .container {
+        width: 100%;
+        padding: 22px 15px;
+        border-radius: 10px;
+    }
+
+    .cabecalho {
+        margin-bottom: 22px;
+    }
+
+    .cabecalho img {
+        width: 110px;
+        max-width: 100%;
+    }
+
+    .cabecalho h1 {
+        font-size: 19px;
+        line-height: 1.4;
+    }
+
+    .cabecalho p {
+        font-size: 13px;
+    }
+
+    .campo {
+        margin-bottom: 15px;
+    }
+
+    .campo label {
+        font-size: 13px;
+    }
+
+    .campo input,
+    .campo select {
+        width: 100%;
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    .acoes {
+        flex-direction: column-reverse;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .acoes button {
+        width: 100%;
+        min-height: 45px;
+        font-size: 14px;
+    }
+
+}

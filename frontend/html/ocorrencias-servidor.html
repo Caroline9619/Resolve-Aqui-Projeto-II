@@ -87,247 +87,268 @@
 
     <!-- CONTEÚDO -->
 
-    <main class="conteudo">
+    
+<main class="conteudo">
 
-        <h1>Ocorrências Cadastradas</h1>
+    <h1>Painel de Ocorrências</h1>
 
-        <p class="subtitulo">
-            Visualize e filtre as ocorrências enviadas pelos cidadãos.
-        </p>
+    <p class="subtitulo">
+        Acompanhe, organize e gerencie as demandas dos cidadãos.
+    </p>
 
+    <!-- FILTROS -->
 
-        <!-- FILTROS -->
+    <div class="filtros-card">
 
-        <div class="filtros-card">
+        <h2>Filtros</h2>
 
-            <h2>Filtros</h2>
+        <div class="filtros">
 
-            <div class="filtros">
+            <div class="campo">
+                <label>Prioridade</label>
+                <select id="filtroPrioridade">
+                    <option>Todas</option>
+                    <option>Baixa</option>
+                    <option>Média</option>
+                    <option>Alta</option>
+                    <option>Crítica</option>
+                </select>
+            </div>
 
-                <div class="campo">
+            <div class="campo">
+                <label>Categoria</label>
+                <select id="filtroCategoria">
+                    <option>Todas</option>
+                    <option>Via Pública e Pavimentação</option>
+                    <option>Iluminação Pública</option>
+                    <option>Limpeza Urbana e Resíduos</option>
+                    <option>Parques e Praças</option>
+                    <option>Saneamento e Água</option>
+                    <option>Trânsito e Mobilidade</option>
+                    <option>Vigilância Sanitária e Zoonoses</option>
+                    <option>Ordem Pública e Fiscalização</option>
+                    <option>Prédios e Equipamentos Públicos</option>
+                    <option>Saúde</option>
+                    <option>Segurança</option>
+                    <option>Educação</option>
+                    <option>Conduta dos Servidores</option>
+                    <option>Outros</option>
+                </select>
+            </div>
 
-                    <label>Prioridade</label>
-
-                    <select id="filtroPrioridade">
-
-                        <option>Todas</option>
-                        <option>Baixa</option>
-                        <option>Média</option>
-                        <option>Alta</option>
-                        <option>Crítica</option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="campo">
-
-                    <label>Categoria</label>
-
-                    <select id="filtroCategoria">
-
-                        <option>Todas</option>
-                        <option>Via Pública e Pavimentação</option>
-                        <option>Iluminação Pública</option>
-                        <option>Limpeza Urbana e Resíduos</option>
-                        <option>Parques e Praças</option>
-                        <option>Saneamento e Água</option>
-                        <option>Trânsito e Mobilidade</option>
-                        <option>Vigilância Sanitária e Zoonoses</option>
-                        <option>Ordem Pública e Fiscalização</option>
-                        <option>Prédios e Equipamentos Públicos</option>
-                        <option>Saúde</option>
-                        <option>Segurança</option>
-                        <option>Educação</option>
-                        <option>Conduta dos Servidores</option>
-                        <option>Outros</option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="campo">
-
-                    <label>Status</label>
-
-                    <select id="filtroStatus">
-
-                        <option>Todos</option>
-                        <option>Recebida</option>
-                        <option>Em análise</option>
-                        <option>Em andamento</option>
-                        <option>Resolvida</option>
-
-                    </select>
-
-                </div>
-
+            <div class="campo">
+                <label>Status</label>
+                <select id="filtroStatus">
+                    <option>Todos</option>
+                    <option>Recebida</option>
+                    <option>Em análise</option>
+                    <option>Em atendimento</option>
+                    <option>Encaminhada</option>
+                    <option>Concluída</option>
+                </select>
             </div>
 
         </div>
 
+    </div>
 
-        <!-- TABELA -->
+    <!-- FUNÇÃO PARA ORGANIZAR AS TABELAS -->
 
-        <div class="tabela-card">
+    
+<details class="tabela-card painel-ocorrencias" open>
 
-    <table>
+    <summary>
+        <span>
+            <i class="fa-solid fa-inbox"></i>
+            Ocorrências registradas
+        </span>
+        <span class="contador" id="qtdRegistradas">0</span>
+    </summary>
 
-        <thead>
+    <div class="tabela-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Selecionar</th>
+                    <th>Protocolo</th>
+                    <th>Categoria</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaRegistradas"></tbody>
+        </table>
+    </div>
 
-            <tr>
-                <th>Selecionar</th>
-                <th>Protocolo</th>
-                <th>Categoria</th>
-                <th>Prioridade</th>
-                <th>Status</th>
-            </tr>
-
-        </thead>
-
-        <tbody id="tabelaOcorrencias">
-
-            <tr>
-                <td>
-                    <input
-                        type="radio"
-                        name="demandaSelecionada"
-                        value="RA-2026-000123"
-                    >
-                </td>
-
-                <td>RA-2026-000123</td>
-
-                <td>Via Pública e Pavimentação</td>
-
-                <td>
-                    <span class="prioridade alta">
-                        Alta
-                    </span>
-                </td>
-
-                <td>
-                    <span class="status analise">
-                        Em análise
-                    </span>
-                </td>
-            </tr>
+</details>
 
 
-            <tr>
-                <td>
-                    <input
-                        type="radio"
-                        name="demandaSelecionada"
-                        value="RA-2026-000098"
-                    >
-                </td>
+    
+<details class="tabela-card painel-ocorrencias">
 
-                <td>RA-2026-000098</td>
+    <summary>
+        <span>
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            Em análise
+        </span>
+        <span class="contador" id="qtdEmAnalise">0</span>
+    </summary>
 
-                <td>Iluminação Pública</td>
+    <div class="tabela-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Selecionar</th>
+                    <th>Protocolo</th>
+                    <th>Categoria</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaEmAnalise"></tbody>
+        </table>
+    </div>
 
-                <td>
-                    <span class="prioridade media">
-                        Média
-                    </span>
-                </td>
+</details>
 
-                <td>
-                    <span class="status andamento">
-                        Em andamento
-                    </span>
-                </td>
-            </tr>
+    
+<details class="tabela-card painel-ocorrencias">
 
+    <summary>
+        <span>
+            <i class="fa-solid fa-share-from-square"></i>
+            Ocorrências encaminhadas
+        </span>
+        <span class="contador" id="qtdEncaminhadas">0</span>
+    </summary>
 
-            <tr>
-                <td>
-                    <input
-                        type="radio"
-                        name="demandaSelecionada"
-                        value="RA-2026-000075"
-                    >
-                </td>
+    <div class="tabela-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Selecionar</th>
+                    <th>Protocolo</th>
+                    <th>Categoria</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaEncaminhadas"></tbody>
+        </table>
+    </div>
 
-                <td>RA-2026-000075</td>
+</details>
 
-                <td>Limpeza Urbana e Resíduos</td>
+    
+<details class="tabela-card painel-ocorrencias">
 
-                <td>
-                    <span class="prioridade baixa">
-                        Baixa
-                    </span>
-                </td>
+    <summary>
+        <span>
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            Em atendimento
+        </span>
+        <span class="contador" id="qtdEmAtendimento">0</span>
+    </summary>
 
-                <td>
-                    <span class="status resolvida">
-                        Resolvida
-                    </span>
-                </td>
-            </tr>
+    <div class="tabela-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Selecionar</th>
+                    <th>Protocolo</th>
+                    <th>Categoria</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaEmAtendimento"></tbody>
+        </table>
+    </div>
 
+</details>
 
-            <tr>
-                <td>
-                    <input
-                        type="radio"
-                        name="demandaSelecionada"
-                        value="RA-2026-000150"
-                    >
-                </td>
+    
+<details class="tabela-card painel-ocorrencias" id="secaoAtrasadas">
 
-                <td>RA-2026-000150</td>
+    <summary>
+        <span>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Ocorrências atrasadas
+        </span>
+        <span class="contador" id="qtdListaAtrasadas">0</span>
+    </summary>
 
-                <td>Segurança</td>
+    <div class="tabela-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Selecionar</th>
+                    <th>Protocolo</th>
+                    <th>Categoria</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaAtrasadas"></tbody>
+        </table>
+    </div>
 
-                <td>
-                    <span class="prioridade urgente">
-                        Urgente
-                    </span>
-                </td>
+</details>
 
-                <td>
-                    <span class="status recebida">
-                        Recebida
-                    </span>
-                </td>
-            </tr>
+    
+<details class="tabela-card painel-ocorrencias">
 
-        </tbody>
+    <summary>
+        <span>
+            <i class="fa-solid fa-box-archive"></i>
+            Ocorrências concluídas
+        </span>
+        <span class="contador" id="qtdConcluidas">0</span>
+    </summary>
 
-    </table>
+    <div class="tabela-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Selecionar</th>
+                    <th>Protocolo</th>
+                    <th>Categoria</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaConcluidas"></tbody>
+        </table>
+    </div>
 
-    <!-- AÇÕES DA OCORRÊNCIA -->
+</details>
 
-<div class="area-analisar">
+    </div>
 
-    <button
-        type="button"
-        id="btnAnalisar"
-        class="btn-analisar"
-    >
-        <i class="fa-solid fa-magnifying-glass"></i>
-        Analisar
-    </button>
+    <!-- AÇÕES -->
 
-    <button
-        type="button"
-        id="btnConcluir"
-        class="btn-concluir"
-    >
-        <i class="fa-solid fa-circle-check"></i>
-        Concluir Ocorrência
-    </button>
+    <div class="area-analisar">
 
-</div>
+        <button
+            type="button"
+            id="btnAnalisar"
+            class="btn-analisar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Analisar
+        </button>
 
-</div>
-        </div>
+        <button
+            type="button"
+            id="btnConcluir"
+            class="btn-concluir">
+            <i class="fa-solid fa-circle-check"></i>
+            Concluir Ocorrência
+        </button>
 
-    </main>
+    </div>
+
+</main>
+
 
 </div>
 

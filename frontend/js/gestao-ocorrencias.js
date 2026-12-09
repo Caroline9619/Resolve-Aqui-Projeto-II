@@ -4,33 +4,49 @@ const API_URL = "http://localhost:8080";
 let ocorrencias = [];
 let ocorrenciaAtiva = null;
 let analisesServidor = [];
+let atendimentosGestao = [];
 
 document.addEventListener("DOMContentLoaded", function () {
 
     carregarOcorrencias();
+    carregarSolicitacoesExclusao();
+
+const btnVerAtrasadasGestao = document.getElementById("btnVerAtrasadasGestao");
+
+btnVerAtrasadasGestao.addEventListener("click", function () {
+    const secaoAtrasadas = document.getElementById("secaoAtrasadasGestao");
+
+    secaoAtrasadas.open = true;
+
+    secaoAtrasadas.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
 
     document.getElementById("btnAtualizar")
         .addEventListener("click", atualizarOcorrencia);
-        document.getElementById("btnConcluirGestao")
-    .addEventListener("click", concluirOcorrenciaGestao);
 
-    
+    document.getElementById("btnConcluirGestao")
+        .addEventListener("click", concluirOcorrenciaGestao);
+
     // Atualiza a tabela automaticamente a cada 10 segundos
     setInterval(function () {
-        if (!document.hidden) {
-            carregarOcorrencias();
-        }
-    }, 10000);
+    if (!document.hidden) {
+        carregarOcorrencias();
+        carregarSolicitacoesExclusao();
+    }
+}, 10000);
 
     // Carrega os órgãos externos cadastrados
-carregarOrgaosGestao();
+    carregarOrgaosGestao();
 
-// Mostra ou esconde os campos conforme a decisão
-document.getElementById("tipoDecisao")
-    .addEventListener("change", controlarCamposDecisao);
+    // Mostra ou esconde os campos conforme a decisão
+    document.getElementById("tipoDecisao")
+        .addEventListener("change", controlarCamposDecisao);
 
     document.getElementById("orgaoGestao")
-    .addEventListener("change", exibirContatoOrgaoGestao);
+        .addEventListener("change", exibirContatoOrgaoGestao);
 
 });
 
@@ -74,7 +90,6 @@ async function carregarOrgaosGestao() {
 
     }
 }
-
 
 // CONTROLAR CAMPOS DA DECISÃO
 function controlarCamposDecisao() {
@@ -138,9 +153,9 @@ async function exibirContatoOrgaoGestao() {
         painel.textContent = "Não foi possível carregar os contatos do órgão.";
 
     }
+
 }
 
-// BUSCAR OCORRÊNCIAS NA API
 // BUSCAR ANÁLISES REALIZADAS PELOS SERVIDORES
 async function carregarAnalisesServidor() {
 
@@ -167,7 +182,301 @@ async function carregarAnalisesServidor() {
         analisesServidor = [];
 
     }
+
 }
+
+// BUSCAR ATENDIMENTOS REGISTRADOS PELA GESTÃO
+async function carregarAtendimentosGestao() {
+
+    const token = localStorage.getItem("token");
+
+    try {
+
+        const resposta = await fetch(`${API_URL}/api/atendimentos`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível carregar os atendimentos.");
+        }
+
+        const atendimentos = await resposta.json();
+
+        // Considera somente os atendimentos registrados pela Gestão
+        atendimentosGestao = atendimentos.filter(function (atendimento) {
+            return atendimento.registradoPor === "Gestão Municipal";
+        });
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar atendimentos:", erro);
+        atendimentosGestao = [];
+
+    }
+
+}
+
+
+
+// CARREGAR SOLICITAÇÕES DE EXCLUSÃO DE CONTA
+async function carregarSolicitacoesExclusao() {
+
+    const token = localStorage.getItem("token");
+
+    const tabela = document.getElementById("tabelaSolicitacoesExclusao");
+    const contador = document.getElementById("qtdSolicitacoesExclusao");
+
+    try {
+
+        const resposta = await fetch(
+            `${API_URL}/api/solicitacoes-exclusao/gestao`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível carregar as solicitações.");
+        }
+
+        const solicitacoes = await resposta.json();
+
+        tabela.innerHTML = "";
+        contador.textContent = solicitacoes.length;
+
+        if (solicitacoes.length === 0) {
+
+            const linha = document.createElement("tr");
+            const coluna = document.createElement("td");
+
+            coluna.colSpan = 5;
+            coluna.textContent = "Nenhuma solicitação de exclusão registrada.";
+
+            linha.appendChild(coluna);
+            tabela.appendChild(linha);
+
+            return;
+        }
+
+        solicitacoes.forEach(function (solicitacao) {
+
+            const linha = document.createElement("tr");
+
+            const protocolo = document.createElement("td");
+            protocolo.textContent = solicitacao.id;
+
+            const data = document.createElement("td");
+            data.textContent = solicitacao.dataSolicitacao
+                ? new Date(solicitacao.dataSolicitacao).toLocaleString("pt-BR")
+                : "Não informada";
+
+            const motivo = document.createElement("td");
+            motivo.textContent = solicitacao.motivo || "Não informado";
+
+            const status = document.createElement("td");
+            status.textContent = solicitacao.status;
+
+            const acoes = document.createElement("td");
+
+            if (solicitacao.status === "PENDENTE") {
+
+                const btnAprovar = document.createElement("button");
+                btnAprovar.textContent = "Aprovar";
+                btnAprovar.className = "btn-aprovar";
+
+                btnAprovar.addEventListener("click", function () {
+                    analisarSolicitacaoExclusao(solicitacao.id, "APROVADA");
+                });
+
+                const btnRecusar = document.createElement("button");
+                btnRecusar.textContent = "Recusar";
+                btnRecusar.className = "btn-recusar";
+
+                btnRecusar.addEventListener("click", function () {
+                    analisarSolicitacaoExclusao(solicitacao.id, "RECUSADA");
+                });
+
+                acoes.appendChild(btnAprovar);
+                acoes.appendChild(btnRecusar);
+
+            } else {
+
+                acoes.textContent = "Solicitação analisada";
+
+            }
+
+            linha.appendChild(protocolo);
+            linha.appendChild(data);
+            linha.appendChild(motivo);
+            linha.appendChild(status);
+            linha.appendChild(acoes);
+
+            tabela.appendChild(linha);
+
+        });
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar solicitações:", erro);
+
+        tabela.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    Não foi possível carregar as solicitações.
+                </td>
+            </tr>
+        `;
+
+    }
+}
+
+
+// APROVAR OU RECUSAR SOLICITAÇÃO
+async function analisarSolicitacaoExclusao(id, decisao) {
+
+    const token = localStorage.getItem("token");
+
+    const mensagem = decisao === "APROVADA"
+        ? "Deseja aprovar esta solicitação?"
+        : "Deseja recusar esta solicitação?";
+
+    if (!confirm(mensagem)) {
+        return;
+    }
+
+    try {
+
+        const resposta = await fetch(
+            `${API_URL}/api/solicitacoes-exclusao/${id}/decisao`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    decisao: decisao
+                })
+            }
+        );
+
+        if (!resposta.ok) {
+            const erro = await resposta.json().catch(() => ({}));
+
+            throw new Error(
+                erro.message || erro.error || "Não foi possível registrar a decisão."
+            );
+        }
+
+        alert(
+            decisao === "APROVADA"
+                ? "Solicitação aprovada com sucesso!"
+                : "Solicitação recusada com sucesso!"
+        );
+
+        carregarSolicitacoesExclusao();
+
+    } catch (erro) {
+
+        console.error("Erro ao analisar solicitação:", erro);
+        alert(erro.message || "Erro ao analisar a solicitação.");
+
+    }
+}
+
+// CALCULAR ALERTAS DE PRAZO
+function atualizarAlertas() {
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    const limiteProximo = new Date(hoje);
+    limiteProximo.setDate(limiteProximo.getDate() + 3);
+
+    const prazosPorOcorrencia = new Map();
+
+    // Adiciona os prazos das análises dos servidores
+    analisesServidor.forEach(function (analise) {
+
+        if (!analise.prazoResolucao || !analise.ocorrenciaId) {
+            return;
+        }
+
+        prazosPorOcorrencia.set(
+            String(analise.ocorrenciaId),
+            analise.prazoResolucao
+        );
+
+    });
+
+    // Adiciona os prazos dos atendimentos da Gestão
+    atendimentosGestao.forEach(function (atendimento) {
+
+        if (!atendimento.prazoResolucao || !atendimento.ocorrenciaId) {
+            return;
+        }
+
+        const id = String(atendimento.ocorrenciaId);
+        const prazoAtual = prazosPorOcorrencia.get(id);
+
+        // Mantém o prazo mais recente registrado
+        if (!prazoAtual || atendimento.prazoResolucao > prazoAtual) {
+            prazosPorOcorrencia.set(id, atendimento.prazoResolucao);
+        }
+
+    });
+
+    let quantidadeAtrasadas = 0;
+    let quantidadeVencendo = 0;
+
+    ocorrencias.forEach(function (ocorrencia) {
+
+        if (ocorrencia.status === "CONCLUIDA") {
+            return;
+        }
+
+        const prazo = prazosPorOcorrencia.get(String(ocorrencia.id));
+
+        if (!prazo) {
+            return;
+        }
+
+        const partes = prazo.split("-");
+
+        const dataPrazo = new Date(
+            Number(partes[0]),
+            Number(partes[1]) - 1,
+            Number(partes[2])
+        );
+
+        if (dataPrazo < hoje) {
+
+            quantidadeAtrasadas++;
+
+        } else if (dataPrazo <= limiteProximo) {
+
+            quantidadeVencendo++;
+
+        }
+
+    });
+
+    document.getElementById("qtdAtrasadas").textContent =
+        quantidadeAtrasadas;
+
+    document.getElementById("qtdVencendo").textContent =
+        quantidadeVencendo;
+
+}
+
+
+// BUSCAR OCORRÊNCIAS NA API
 async function carregarOcorrencias() {
 
     const token = localStorage.getItem("token");
@@ -177,7 +486,9 @@ async function carregarOcorrencias() {
         window.location.href = "login.html";
         return;
     }
-await carregarAnalisesServidor();
+
+    await carregarAnalisesServidor();
+    await carregarAtendimentosGestao();
 
     // Guarda a ocorrência que está selecionada
     const idSelecionado = ocorrenciaAtiva
@@ -197,9 +508,11 @@ await carregarAnalisesServidor();
             throw new Error("Não foi possível carregar as ocorrências.");
         }
 
-        ocorrencias = await resposta.json();
+       ocorrencias = await resposta.json();
 
-        montarTabela(ocorrencias);
+atualizarAlertas();
+
+montarTabela(ocorrencias);
 
         // Recupera a seleção após atualizar a tabela
         if (idSelecionado) {
@@ -226,6 +539,7 @@ await carregarAnalisesServidor();
             } else {
                 ocorrenciaAtiva = null;
             }
+
         }
 
     } catch (erro) {
@@ -233,12 +547,110 @@ await carregarAnalisesServidor();
         console.error("Erro ao carregar ocorrências:", erro);
 
     }
+
 }
 
-// MONTAR A TABELA COM OS DADOS DA API
+
+ // MONTAR AS TABELAS POR SITUAÇÃO
 function montarTabela(lista) {
 
-    const corpoTabela = document.getElementById("corpoTabelaOcorrencias");
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    // Organizar os prazos por ocorrência
+    const prazosPorOcorrencia = new Map();
+
+    analisesServidor.forEach(function (analise) {
+
+        if (analise.prazoResolucao && analise.ocorrenciaId) {
+            prazosPorOcorrencia.set(
+                String(analise.ocorrenciaId),
+                analise.prazoResolucao
+            );
+        }
+
+    });
+
+    atendimentosGestao.forEach(function (atendimento) {
+
+        if (!atendimento.prazoResolucao || !atendimento.ocorrenciaId) {
+            return;
+        }
+
+        const id = String(atendimento.ocorrenciaId);
+        const prazoAtual = prazosPorOcorrencia.get(id);
+
+        if (!prazoAtual || atendimento.prazoResolucao > prazoAtual) {
+            prazosPorOcorrencia.set(id, atendimento.prazoResolucao);
+        }
+
+    });
+
+    // Separar as ocorrências
+    const aguardando = lista.filter(function (ocorrencia) {
+        return ocorrencia.status === "EM_ANALISE";
+    });
+
+    const encaminhadas = lista.filter(function (ocorrencia) {
+        return ocorrencia.status === "ENCAMINHADA";
+    });
+
+    const emAtendimento = lista.filter(function (ocorrencia) {
+        return ocorrencia.status === "EM_ATENDIMENTO";
+    });
+
+    const concluidas = lista.filter(function (ocorrencia) {
+        return ocorrencia.status === "CONCLUIDA";
+    });
+
+    // Identificar ocorrências atrasadas
+    const atrasadas = lista.filter(function (ocorrencia) {
+
+        if (ocorrencia.status === "CONCLUIDA") {
+            return false;
+        }
+
+        const prazo = prazosPorOcorrencia.get(String(ocorrencia.id));
+
+        if (!prazo) {
+            return false;
+        }
+
+        const partes = prazo.split("-");
+
+        const dataPrazo = new Date(
+            Number(partes[0]),
+            Number(partes[1]) - 1,
+            Number(partes[2])
+        );
+
+        dataPrazo.setHours(0, 0, 0, 0);
+
+        return dataPrazo < hoje;
+
+    });
+
+    // Atualizar cada tabela
+    preencherTabelaGestao("tabelaAguardandoGestao", aguardando);
+    preencherTabelaGestao("tabelaEncaminhadasGestao", encaminhadas);
+    preencherTabelaGestao("tabelaAtendimentoGestao", emAtendimento);
+    preencherTabelaGestao("tabelaAtrasadasGestao", atrasadas);
+    preencherTabelaGestao("tabelaConcluidasGestao", concluidas);
+
+    // Atualizar contadores
+    document.getElementById("qtdAguardandoGestao").textContent = aguardando.length;
+    document.getElementById("qtdEncaminhadasGestao").textContent = encaminhadas.length;
+    document.getElementById("qtdAtendimentoGestao").textContent = emAtendimento.length;
+    document.getElementById("qtdListaAtrasadasGestao").textContent = atrasadas.length;
+    document.getElementById("qtdConcluidasGestao").textContent = concluidas.length;
+
+}
+
+
+// PREENCHER UMA TABELA
+function preencherTabelaGestao(idTabela, lista) {
+
+    const corpoTabela = document.getElementById(idTabela);
 
     corpoTabela.innerHTML = "";
 
@@ -246,7 +658,7 @@ function montarTabela(lista) {
 
         corpoTabela.innerHTML = `
             <tr>
-                <td colspan="7">Nenhuma ocorrência cadastrada.</td>
+                <td colspan="7">Nenhuma ocorrência nesta seção.</td>
             </tr>
         `;
 
@@ -261,7 +673,9 @@ function montarTabela(lista) {
 
         linha.innerHTML = `
             <td>
-                <input type="radio" name="ocorrencia" value="${ocorrencia.id}">
+                <input type="radio"
+                    name="ocorrencia"
+                    value="${ocorrencia.id}">
             </td>
 
             <td>${ocorrencia.protocolo || "Não informado"}</td>
@@ -276,7 +690,7 @@ function montarTabela(lista) {
 
             <td>${ocorrencia.prioridade || "Não informada"}</td>
 
-            <td>${ocorrencia.status || "Recebida"}</td>
+            <td>${ocorrencia.status || "Não informado"}</td>
         `;
 
         corpoTabela.appendChild(linha);
@@ -338,59 +752,58 @@ function selecionarOcorrencia(id) {
 
     }
 
-// EXIBIR ANÁLISE REALIZADA PELO SERVIDOR
-const painelAnalise = document.getElementById("painelAnaliseServidor");
+    // EXIBIR ANÁLISE REALIZADA PELO SERVIDOR
+    const painelAnalise = document.getElementById("painelAnaliseServidor");
 
-const analiseServidor = analisesServidor.find(function (analise) {
-    return String(analise.ocorrenciaId) === String(ocorrenciaAtiva.id);
-});
+    const analiseServidor = analisesServidor.find(function (analise) {
+        return String(analise.ocorrenciaId) === String(ocorrenciaAtiva.id);
+    });
 
-if (analiseServidor && analiseServidor.solucaoServidor) {
+    if (analiseServidor && analiseServidor.solucaoServidor) {
 
-    painelAnalise.hidden = false;
+        painelAnalise.hidden = false;
 
-    document.getElementById("solucaoServidorGestao").value =
-        analiseServidor.solucaoServidor || "Não informada";
+        document.getElementById("solucaoServidorGestao").value =
+            analiseServidor.solucaoServidor || "Não informada";
 
-    document.getElementById("profissionalServidorGestao").textContent =
-        analiseServidor.profissionalResponsavel || "Não informado";
+        document.getElementById("profissionalServidorGestao").textContent =
+            analiseServidor.profissionalResponsavel || "Não informado";
 
-    document.getElementById("prazoServidorGestao").textContent =
-        analiseServidor.prazoResolucao
-            ? analiseServidor.prazoResolucao.split("-").reverse().join("/")
-            : "Não informado";
+        document.getElementById("prazoServidorGestao").textContent =
+            analiseServidor.prazoResolucao
+                ? analiseServidor.prazoResolucao.split("-").reverse().join("/")
+                : "Não informado";
 
-    document.getElementById("justificativaServidorGestao").value =
-        analiseServidor.justificativaEncaminhamento || "Não houve encaminhamento à Gestão Municipal.";
+        document.getElementById("justificativaServidorGestao").value =
+            analiseServidor.justificativaEncaminhamento ||
+            "Não houve encaminhamento à Gestão Municipal.";
 
-} else {
+    } else {
 
-    painelAnalise.hidden = true;
+        painelAnalise.hidden = true;
 
-    document.getElementById("solucaoServidorGestao").value = "";
-    document.getElementById("profissionalServidorGestao").textContent = "";
-    document.getElementById("prazoServidorGestao").textContent = "";
-    document.getElementById("justificativaServidorGestao").value = "";
+        document.getElementById("solucaoServidorGestao").value = "";
+        document.getElementById("profissionalServidorGestao").textContent = "";
+        document.getElementById("prazoServidorGestao").textContent = "";
+        document.getElementById("justificativaServidorGestao").value = "";
 
-}
-    
-   document.getElementById("solucao").value = "";
-document.getElementById("novoPrazo").value = "";
+    }
 
-document.getElementById("tipoDecisao").value = "";
-document.getElementById("profissionalResponsavel").value = "";
+    document.getElementById("solucao").value = "";
+    document.getElementById("novoPrazo").value = "";
 
-document.getElementById("orgaoGestao").value = "";
-document.getElementById("justificativaOrgaoGestao").value = "";
-document.getElementById("contatoOrgaoGestao").innerHTML = "";
+    document.getElementById("tipoDecisao").value = "";
+    document.getElementById("profissionalResponsavel").value = "";
 
-controlarCamposDecisao();
-    
+    document.getElementById("orgaoGestao").value = "";
+    document.getElementById("justificativaOrgaoGestao").value = "";
+    document.getElementById("contatoOrgaoGestao").innerHTML = "";
+
+    controlarCamposDecisao();
+
 }
 
 // ATUALIZAR OCORRÊNCIA
-// REGISTRAR DECISÃO DA GESTÃO MUNICIPAL
-// REGISTRAR DECISÃO DA GESTÃO MUNICIPAL
 async function atualizarOcorrencia() {
 
     if (!ocorrenciaAtiva) {
@@ -408,7 +821,7 @@ async function atualizarOcorrencia() {
 
     try {
 
-        // OPÇÃO 3: ENCAMINHAR PARA ÓRGÃO EXTERNO
+        // ENCAMINHAR PARA ÓRGÃO EXTERNO
         if (tipoDecisao === "ENCAMINHAR_ORGAO") {
 
             const orgaoId = document.getElementById("orgaoGestao").value;
@@ -455,7 +868,7 @@ async function atualizarOcorrencia() {
 
         } else {
 
-            // OPÇÕES 1 E 2: APROVAR OU DEFINIR OUTRA PROVIDÊNCIA
+            // APROVAR OU DEFINIR OUTRA PROVIDÊNCIA
 
             const descricao = document.getElementById("solucao").value.trim();
 
@@ -510,6 +923,7 @@ async function atualizarOcorrencia() {
             }
 
             alert("Decisão da Gestão Municipal registrada com sucesso!");
+
         }
 
         ocorrenciaAtiva = null;
@@ -525,6 +939,7 @@ async function atualizarOcorrencia() {
         alert(erro.message);
 
     }
+
 }
 
 // ENCAMINHAR OCORRÊNCIA
@@ -576,6 +991,7 @@ async function concluirOcorrenciaGestao() {
     const token = localStorage.getItem("token");
 
     try {
+
         const resposta = await fetch(`${API_URL}/api/conclusoes`, {
             method: "POST",
             headers: {
@@ -601,15 +1017,30 @@ async function concluirOcorrenciaGestao() {
 
         alert("Ocorrência concluída pela Gestão Municipal com sucesso!");
 
-        ocorrenciaAtiva = null;
+        // Guarda os dados para a página de resultado
+        localStorage.setItem(
+            "resultadoGestao",
+            JSON.stringify({
+                id: ocorrenciaAtiva.id,
+                protocolo: ocorrenciaAtiva.protocolo,
+                categoria: ocorrenciaAtiva.categoria,
+                cidadao: ocorrenciaAtiva.nomeUsuario ||
+                    ocorrenciaAtiva.nomeCidadao ||
+                    "Não informado",
+                status: "CONCLUIDA",
+                dataAnalise: new Date().toLocaleDateString("pt-BR"),
+                resultado: resultado.trim()
+            })
+        );
 
-        await carregarOcorrencias();
-
-        document.getElementById("painelOcorrencia").classList.add("oculto");
-        document.getElementById("painelVazio").classList.remove("oculto");
+        // Encaminha para a página de resultado
+        window.location.href = "resultado-analise-gestao.html";
 
     } catch (erro) {
+
         console.error("Erro ao concluir ocorrência:", erro);
         alert(erro.message);
+
     }
+
 }

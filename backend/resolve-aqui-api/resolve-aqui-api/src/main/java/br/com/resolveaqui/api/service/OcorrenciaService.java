@@ -61,6 +61,25 @@ public class OcorrenciaService {
                 "Usuário não encontrado."
         ));
 
+List<Ocorrencia> semelhantes =
+        repository.findByCategoriaIgnoreCaseAndLocalizacaoContainingIgnoreCase(
+                dto.categoria(),
+                dto.localizacao()
+        );
+
+boolean duplicada = semelhantes.stream()
+        .anyMatch(ocorrencia ->
+                ocorrencia.getStatus() != StatusOcorrencia.CONCLUIDA
+                && normalizar(ocorrencia.getTitulo())
+                        .equals(normalizar(dto.titulo()))
+        );
+
+if (duplicada) {
+    throw new IllegalArgumentException(
+            "Já existe uma ocorrência ativa com o mesmo título, categoria e localização."
+    );
+}
+
         Orgao orgao = null;
 
         if (dto.orgaoId() != null) {
@@ -141,4 +160,14 @@ return OcorrenciaResponseDTO.fromEntity(ocorrenciaSalva);
                 .map(OcorrenciaResponseDTO::fromEntity)
                 .toList();
     }
+
+    private String normalizar(String texto) {
+    if (texto == null) {
+        return "";
+    }
+
+    return texto.trim()
+            .replaceAll("\\s+", " ")
+            .toLowerCase();
+}
 }

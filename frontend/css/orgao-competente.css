@@ -299,3 +299,96 @@ body {
         width: 100%;
     }
 }
+
+/* AJUSTES PARA CELULARES */
+
+@media (max-width: 480px) {
+
+    .conteudo {
+        padding: 15px 10px;
+    }
+
+    .card {
+        padding: 22px 13px;
+        border-radius: 12px;
+    }
+
+    .icone-topo {
+        width: 60px;
+        height: 60px;
+        font-size: 26px;
+        margin-bottom: 15px;
+    }
+
+    .card h1 {
+        font-size: 21px;
+        line-height: 1.4;
+    }
+
+    .subtitulo {
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .secao-instituicao {
+        padding: 15px 12px;
+        margin-bottom: 18px;
+    }
+
+    .secao-instituicao h2 {
+        font-size: 17px;
+        line-height: 1.4;
+    }
+
+    .campo label {
+        font-size: 13px;
+    }
+
+    .campo input,
+    .campo select,
+    .campo textarea {
+        width: 100%;
+        max-width: 100%;
+        font-size: 14px;
+        padding: 12px;
+    }
+
+    .campo input,
+    .campo select {
+        height: 46px;
+    }
+
+    .item-orgao {
+        padding: 14px 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .item-orgao h3 {
+        font-size: 16px;
+    }
+
+    .item-orgao p {
+        font-size: 13px;
+    }
+
+    .acoes-orgao {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .btn-editar,
+    .btn-excluir {
+        width: 100%;
+        min-height: 42px;
+    }
+
+    .btn-principal,
+    .btn-cancelar,
+    .btn-voltar {
+        width: 100%;
+        min-height: 46px;
+        font-size: 14px;
+        padding: 12px 10px;
+    }
+
+}

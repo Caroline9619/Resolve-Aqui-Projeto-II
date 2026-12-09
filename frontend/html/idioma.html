@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resolve Aqui - Idioma</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../css/configuracoes.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="logo-area">
+            <img src="../img/logo.png" alt="Resolve Aqui">
+        </div>
+
+        <nav>
+            <a href="configuracoes.html">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar às Configurações</span>
+            </a>
+
+            <a href="login.html">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair</span>
+            </a>
+        </nav>
+
+    </aside>
+
+    <!-- CONTEÚDO -->
+
+    <main class="conteudo">
+
+        <div class="cabecalho">
+            <h1>Idioma</h1>
+            <p>Escolha o idioma de exibição do Resolve Aqui.</p>
+        </div>
+
+        <!-- SELEÇÃO DE IDIOMA -->
+
+        <div class="card">
+
+            <div class="titulo-secao">
+                <h2>
+                    <i class="fa-solid fa-language"></i>
+                    Preferência de Idioma
+                </h2>
+            </div>
+
+            <p class="descricao-idioma">
+                Selecione o idioma que deseja utilizar na plataforma.
+            </p>
+
+            <div class="lista-idiomas">
+
+                <label class="idioma-item selecionado">
+                    <div class="idioma-info">
+                        <i class="fa-solid fa-globe"></i>
+                        <div>
+                            <strong>Português (Brasil)</strong>
+                            <p>Idioma padrão do sistema</p>
+                        </div>
+                    </div>
+
+                    <input type="radio" name="idioma"
+                        value="pt-BR" checked>
+                </label>
+
+                <label class="idioma-item">
+                    <div class="idioma-info">
+                        <i class="fa-solid fa-globe"></i>
+                        <div>
+                            <strong>English (United States)</strong>
+                            <p>Inglês (Estados Unidos)</p>
+                        </div>
+                    </div>
+
+                    <input type="radio" name="idioma"
+                        value="en-US">
+                </label>
+
+                <label class="idioma-item">
+                    <div class="idioma-info">
+                        <i class="fa-solid fa-globe"></i>
+                        <div>
+                            <strong>Español</strong>
+                            <p>Espanhol</p>
+                        </div>
+                    </div>
+
+                    <input type="radio" name="idioma"
+                        value="es">
+                </label>
+
+            </div>
+
+            <div class="acoes-formulario">
+
+                <a href="configuracoes.html" class="btn-voltar">
+                    Cancelar
+                </a>
+
+                <button type="button" class="btn-salvar"
+                    id="btnSalvarIdioma">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Salvar preferência
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- INFORMAÇÃO -->
+
+        <div class="card informacao-idioma">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <div>
+                <strong>Informação</strong>
+                <p>
+                    O idioma selecionado será utilizado como preferência
+                    da sua conta. A tradução das páginas será implementada
+                    posteriormente.
+                </p>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

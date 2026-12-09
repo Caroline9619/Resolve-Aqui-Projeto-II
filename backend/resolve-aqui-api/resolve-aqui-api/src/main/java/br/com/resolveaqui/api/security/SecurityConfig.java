@@ -71,14 +71,45 @@ public class SecurityConfig {
     .requestMatchers(HttpMethod.GET, "/api/ocorrencias").hasAnyRole("SERVIDOR", "GESTOR")
 
     
-    // Somente gestor
-    .requestMatchers("/api/usuarios/**").hasRole("GESTOR")
+    
+    // Edição do próprio perfil: cidadão, servidor e gestor
+.requestMatchers(HttpMethod.GET, "/api/usuarios/me")
+    .hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
+
+.requestMatchers(HttpMethod.PUT, "/api/usuarios/me")
+    .hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
+
+.requestMatchers(HttpMethod.PUT, "/api/usuarios/me/senha")
+    .hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
+
+// Demais operações de usuários: somente gestor
+.requestMatchers("/api/usuarios/**").hasRole("GESTOR")
     .requestMatchers(HttpMethod.POST, "/api/orgaos").hasRole("GESTOR")
     .requestMatchers(HttpMethod.PUT, "/api/orgaos/**").hasRole("GESTOR")
     .requestMatchers(HttpMethod.DELETE, "/api/orgaos/**").hasRole("GESTOR")
 
-    // Demais rotas exigem autenticação
-    .anyRequest().authenticated()
+   // Solicitação de exclusão: cidadão, servidor e gestor
+.requestMatchers(HttpMethod.POST, "/api/solicitacoes-exclusao")
+    .hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
+    
+    // Consulta das solicitações: somente gestor
+.requestMatchers(HttpMethod.GET, "/api/solicitacoes-exclusao/gestao")
+    .hasRole("GESTOR")
+
+// Decisão sobre exclusão: somente gestor
+.requestMatchers(HttpMethod.PATCH, "/api/solicitacoes-exclusao/*/decisao")
+    .hasRole("GESTOR")
+
+// Solicitação de acesso aos dados pessoais
+.requestMatchers(HttpMethod.POST, "/api/solicitacoes-dados/acesso")
+    .hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
+
+// Consulta das solicitações de acesso: somente gestor
+.requestMatchers(HttpMethod.GET, "/api/solicitacoes-dados/gestao")
+    .hasRole("GESTOR")
+
+// Demais rotas exigem autenticação
+.anyRequest().authenticated()
 )
 
             .headers(headers -> headers

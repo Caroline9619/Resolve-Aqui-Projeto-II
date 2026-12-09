@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resolve Aqui - Alertas Automáticos</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../css/configuracoes.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="sidebar">
+
+        <div class="logo-area">
+            <img src="../img/logo.png" alt="Resolve Aqui">
+        </div>
+
+        <nav>
+            <a href="configuracoes.html">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar às Configurações</span>
+            </a>
+
+            <a href="login.html">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair</span>
+            </a>
+        </nav>
+
+    </aside>
+
+    <!-- CONTEÚDO -->
+
+    <main class="conteudo">
+
+        <div class="cabecalho">
+            <h1>Configurações de Alertas</h1>
+            <p>Escolha quais notificações deseja receber sobre suas ocorrências.</p>
+        </div>
+
+        <!-- NOTIFICAÇÕES DE OCORRÊNCIAS -->
+
+        <div class="card">
+
+            <div class="titulo-secao">
+                <h2>
+                    <i class="fa-solid fa-bell"></i>
+                    Notificações de Ocorrências
+                </h2>
+            </div>
+
+            <div class="lista-configuracoes">
+
+                <div class="config-item">
+                    <div>
+                        <strong>Ocorrência registrada</strong>
+                        <p>Receber aviso quando uma ocorrência for registrada.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="alertaRegistrada" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-item">
+                    <div>
+                        <strong>Ocorrência em análise</strong>
+                        <p>Receber aviso quando a equipe iniciar a análise.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="alertaAnalise" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-item">
+                    <div>
+                        <strong>Ocorrência encaminhada</strong>
+                        <p>Receber aviso quando a ocorrência for encaminhada.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="alertaEncaminhada" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-item">
+                    <div>
+                        <strong>Ocorrência em atendimento</strong>
+                        <p>Receber aviso quando o atendimento começar.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="alertaAtendimento" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-item">
+                    <div>
+                        <strong>Ocorrência concluída</strong>
+                        <p>Receber aviso quando a ocorrência for concluída.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="alertaConcluida" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- AVISOS DE PRAZO -->
+
+        <div class="card">
+
+            <div class="titulo-secao">
+                <h2>
+                    <i class="fa-solid fa-clock"></i>
+                    Avisos de Prazo
+                </h2>
+            </div>
+
+            <div class="lista-configuracoes">
+
+                <div class="config-item">
+                    <div>
+                        <strong>Ocorrências próximas do vencimento</strong>
+                        <p>Receber aviso quando o prazo estiver próximo de terminar.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="alertaVencimento" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="config-item">
+                    <div>
+                        <strong>Ocorrências atrasadas</strong>
+                        <p>Receber aviso quando o prazo de atendimento for ultrapassado.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="alertaAtraso" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- AÇÕES -->
+
+        <div class="acoes-formulario">
+
+            <a href="configuracoes.html" class="btn-voltar">
+                Cancelar
+            </a>
+
+            <button type="button" class="btn-salvar" id="btnSalvarAlertas">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Salvar preferências
+            </button>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="../js/alertas-automaticos.js"></script>
+
+</body>
+</html>

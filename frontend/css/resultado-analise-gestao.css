@@ -205,3 +205,105 @@ width:45%;
 }
 
 }
+
+/* AJUSTES PARA CELULARES PEQUENOS */
+
+@media (max-width: 480px) {
+
+    .sidebar {
+        padding: 15px 12px;
+    }
+
+    .logo-area {
+        margin-bottom: 18px;
+    }
+
+    .logo-area img {
+        width: 105px;
+        max-width: 100%;
+    }
+
+    .sidebar nav {
+        gap: 6px;
+    }
+
+    .sidebar nav a {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .conteudo {
+        padding: 18px 10px;
+        align-items: flex-start;
+    }
+
+    .card {
+        padding: 24px 15px;
+        border-radius: 10px;
+    }
+
+    .icone-sucesso {
+        font-size: 52px;
+        margin-bottom: 15px;
+    }
+
+    .card h1 {
+        font-size: 21px;
+        line-height: 1.4;
+    }
+
+    .subtitulo {
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    .tabela-container {
+        width: 100%;
+        overflow-x: auto;
+        margin-bottom: 22px;
+    }
+
+    table {
+        min-width: 390px;
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        padding: 11px 9px;
+    }
+
+    th {
+        width: 45%;
+    }
+
+    .notificacao {
+        gap: 10px;
+        padding: 13px;
+        margin-bottom: 22px;
+    }
+
+    .notificacao i {
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .notificacao strong {
+        font-size: 13px;
+    }
+
+    .notificacao p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .btn-principal {
+        min-height: 48px;
+        height: auto;
+        padding: 12px 10px;
+        font-size: 13px;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+}

@@ -17,4 +17,8 @@ public interface OcorrenciaRepository
 
     Optional<Ocorrencia> findByProtocolo(String protocolo);
 
+    List<Ocorrencia> findByCategoriaIgnoreCaseAndLocalizacaoContainingIgnoreCase(
+        String categoria,
+        String localizacao
+);
 }

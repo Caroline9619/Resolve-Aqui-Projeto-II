@@ -422,3 +422,93 @@ body {
 .btn-historico:active {
     transform: translateY(0);
 }
+
+/* AJUSTES RESPONSIVOS PARA CELULARES */
+
+@media (max-width: 480px) {
+
+    .sidebar {
+        padding: 15px 12px;
+    }
+
+    .logo-area {
+        margin-bottom: 15px;
+    }
+
+    .logo-area img {
+        width: 105px;
+    }
+
+    .sidebar nav {
+        gap: 6px;
+    }
+
+    .sidebar nav a {
+        padding: 10px;
+        font-size: 13px;
+        gap: 6px;
+    }
+
+    .sidebar nav a i {
+        font-size: 15px;
+    }
+
+    .conteudo {
+        width: 100%;
+        padding: 25px 15px;
+    }
+
+    .cabecalho h1 {
+        font-size: 22px;
+    }
+
+    .cabecalho p {
+        font-size: 14px;
+    }
+
+    .btn-ocorrencia {
+        width: 100%;
+        padding: 14px 12px;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .ocorrencias h2 {
+        font-size: 21px;
+    }
+
+    .ocorrencia-card {
+        padding: 17px 15px;
+        gap: 15px;
+    }
+
+    .ocorrencia-conteudo {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .ocorrencia-conteudo h3 {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .informacoes {
+        gap: 9px;
+    }
+
+    .informacoes p {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .status {
+        min-width: auto;
+        max-width: 100%;
+        font-size: 12px;
+    }
+
+    .btn-historico {
+        width: 100%;
+    }
+
+}

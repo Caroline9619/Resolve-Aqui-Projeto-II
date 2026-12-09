@@ -273,3 +273,76 @@ body {
         padding: 30px 25px;
     }
 }
+
+/* AJUSTES PARA CELULARES PEQUENOS */
+
+@media (max-width: 480px) {
+
+    .sidebar {
+        padding: 15px 12px;
+    }
+
+    .logo-area {
+        margin-bottom: 18px;
+    }
+
+    .logo-area img {
+        width: 105px;
+    }
+
+    .sidebar nav a {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .conteudo {
+        padding: 20px 10px;
+        align-items: flex-start;
+    }
+
+    .card {
+        padding: 25px 16px;
+        border-radius: 10px;
+    }
+
+    .card h1 {
+        font-size: 22px;
+        line-height: 1.4;
+    }
+
+    .subtitulo {
+        font-size: 13px;
+        margin-bottom: 24px;
+    }
+
+    .campo {
+        margin-bottom: 18px;
+    }
+
+    .campo label {
+        font-size: 13px;
+    }
+
+    .campo input {
+        height: 46px;
+        padding: 0 10px;
+        font-size: 14px;
+    }
+
+    .btn-principal {
+        min-height: 46px;
+        height: auto;
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .mensagem {
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    .voltar {
+        font-size: 13px;
+    }
+
+}
