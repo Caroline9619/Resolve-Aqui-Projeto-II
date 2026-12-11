@@ -11,8 +11,8 @@
 	<groupId>br.com.resolveaqui</groupId>
 	<artifactId>resolve-aqui-api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>Resolve Aqui - Gestor de Demandas Municipais</name>
+<description>API REST para gerenciamento de demandas e ocorrências municipais.</description>
 	<url/>
 	<licenses>
 		<license/>

@@ -1,3 +1,4 @@
+
 const API_URL = "http://localhost:8080";
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -5,7 +6,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const token = localStorage.getItem("token");
     const usuarioSalvo = localStorage.getItem("usuarioLogado");
 
-    // Verificar se existe um gestor autenticado
     if (!token || !usuarioSalvo) {
         alert("Acesso permitido somente à Gestão Municipal.");
         window.location.href = "login.html";
@@ -30,12 +30,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const formulario = document.getElementById("formCadastroInterno");
 
-    // VOLTAR AO PAINEL DA GESTÃO
     document.getElementById("btnVoltar").addEventListener("click", function () {
         window.location.href = "gestao-ocorrencias.html";
     });
 
-    // CADASTRAR SERVIDOR OU GESTOR
     formulario.addEventListener("submit", async function (event) {
 
         event.preventDefault();
@@ -54,6 +52,12 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        if (dados.senha.length < 8) {
+            alert("A senha deve ter pelo menos 8 caracteres.");
+            document.getElementById("senha").focus();
+            return;
+        }
+
         try {
             const resposta = await fetch(`${API_URL}/api/usuarios/internos`, {
                 method: "POST",
@@ -64,13 +68,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 body: JSON.stringify(dados)
             });
 
-            const resultado = await resposta.json().catch(() => ({}));
+            const texto = await resposta.text();
+
+            let mensagem = texto;
+
+            try {
+                const resultado = texto ? JSON.parse(texto) : {};
+
+                mensagem =
+                    resultado.message ||
+                    resultado.mensagem ||
+                    resultado.detail ||
+                    texto;
+
+            } catch {
+                mensagem = texto;
+            }
 
             if (!resposta.ok) {
                 throw new Error(
-                    resultado.message ||
-                    resultado.mensagem ||
-                    "Não foi possível cadastrar o usuário."
+                    mensagem || "Não foi possível cadastrar o usuário."
                 );
             }
 

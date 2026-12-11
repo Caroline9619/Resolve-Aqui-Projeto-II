@@ -1,3 +1,4 @@
+
 // ENDEREÇO DA API
 const API_URL = "http://localhost:8080";
 
@@ -71,13 +72,13 @@ form.addEventListener("submit", async (event) => {
     }
 
     // CONFERE O TAMANHO DA SENHA
-    if (senha.value.length < 6) {
-        alert("A senha deve ter pelo menos 6 caracteres.");
+    if (senha.value.length < 8) {
+        alert("A senha deve ter pelo menos 8 caracteres.");
         senha.focus();
         return;
     }
 
-    // ORGANIZA OS DADOS QUE A API ESPERA RECEBER
+    // ORGANIZA OS DADOS
     const usuario = {
         nome: document.getElementById("nome").value.trim(),
         email: document.getElementById("email").value.trim(),
@@ -88,7 +89,6 @@ form.addEventListener("submit", async (event) => {
 
     try {
 
-        // ENVIA OS DADOS PARA A API
         const resposta = await fetch(`${API_URL}/api/usuarios`, {
             method: "POST",
             headers: {
@@ -99,26 +99,30 @@ form.addEventListener("submit", async (event) => {
 
         const texto = await resposta.text();
 
-        let resultado = {};
+        let mensagem = texto;
 
         try {
-            resultado = texto ? JSON.parse(texto) : {};
+            const resultado = texto ? JSON.parse(texto) : {};
+
+            mensagem =
+                resultado.mensagem ||
+                resultado.message ||
+                resultado.detail ||
+                texto;
+
         } catch {
-            resultado = {};
+            // A API retornou texto simples.
+            mensagem = texto;
         }
 
         if (!resposta.ok) {
             throw new Error(
-                resultado.mensagem ||
-                resultado.message ||
-                resultado.detail ||
-                "Não foi possível realizar o cadastro."
+                mensagem || "Não foi possível realizar o cadastro."
             );
         }
 
         alert("Cadastro realizado com sucesso! Agora você pode fazer login.");
 
-        // VOLTA PARA A TELA DE LOGIN
         window.location.href = "login.html";
 
     } catch (erro) {

@@ -1,3 +1,4 @@
+
 const API_URL = "http://localhost:8080";
 
 document.getElementById("formPrimeiroGestor")
@@ -14,6 +15,12 @@ document.getElementById("formPrimeiroGestor")
         };
 
         const chave = document.getElementById("chave").value;
+
+        if (dados.senha.length < 8) {
+            alert("A senha deve ter pelo menos 8 caracteres.");
+            document.getElementById("senha").focus();
+            return;
+        }
 
         if (!chave.trim()) {
             alert("Informe a chave secreta de inicialização.");
@@ -33,13 +40,26 @@ document.getElementById("formPrimeiroGestor")
                 }
             );
 
-            const resultado = await resposta.json().catch(() => ({}));
+            const texto = await resposta.text();
+
+            let mensagem = texto;
+
+            try {
+                const resultado = texto ? JSON.parse(texto) : {};
+
+                mensagem =
+                    resultado.message ||
+                    resultado.mensagem ||
+                    resultado.detail ||
+                    texto;
+
+            } catch {
+                mensagem = texto;
+            }
 
             if (!resposta.ok) {
                 throw new Error(
-                    resultado.message ||
-                    resultado.mensagem ||
-                    "Não foi possível cadastrar o primeiro Gestor."
+                    mensagem || "Não foi possível cadastrar o primeiro Gestor."
                 );
             }
 

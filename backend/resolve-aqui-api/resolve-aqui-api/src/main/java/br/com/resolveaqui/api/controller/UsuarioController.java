@@ -88,7 +88,7 @@ public class UsuarioController {
     @PutMapping("/me")
     public ResponseEntity<LoginResponseDTO> atualizarMeuPerfil(
             @AuthenticationPrincipal Usuario usuario,
-            @RequestBody AtualizarPerfilRequestDTO dto) {
+             @Valid @RequestBody AtualizarPerfilRequestDTO dto) {
 
         return ResponseEntity.ok(
                 service.atualizarMeuPerfil(usuario, dto)
@@ -99,7 +99,7 @@ public class UsuarioController {
     @PutMapping("/me/senha")
     public ResponseEntity<Void> alterarMinhaSenha(
             @AuthenticationPrincipal Usuario usuario,
-            @RequestBody AlterarSenhaRequestDTO dto) {
+       @Valid    @RequestBody AlterarSenhaRequestDTO dto) {
 
         service.alterarMinhaSenha(usuario, dto);
 

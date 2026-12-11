@@ -103,9 +103,13 @@ public class SecurityConfig {
 // Solicitação de acesso aos dados pessoais
 .requestMatchers(HttpMethod.POST, "/api/solicitacoes-dados/acesso")
     .hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
+    .requestMatchers(HttpMethod.GET, "/api/solicitacoes-dados/minhas")
+    .hasAnyRole("CIDADAO", "SERVIDOR", "GESTOR")
 
 // Consulta das solicitações de acesso: somente gestor
 .requestMatchers(HttpMethod.GET, "/api/solicitacoes-dados/gestao")
+    .hasRole("GESTOR")
+    .requestMatchers(HttpMethod.PATCH, "/api/solicitacoes-dados/*/decisao")
     .hasRole("GESTOR")
 
 // Demais rotas exigem autenticação

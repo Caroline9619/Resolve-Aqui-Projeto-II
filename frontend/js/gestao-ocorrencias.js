@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     carregarOcorrencias();
     carregarSolicitacoesExclusao();
+    carregarSolicitacoesDados();
 
 const btnVerAtrasadasGestao = document.getElementById("btnVerAtrasadasGestao");
 
@@ -35,6 +36,7 @@ btnVerAtrasadasGestao.addEventListener("click", function () {
     if (!document.hidden) {
         carregarOcorrencias();
         carregarSolicitacoesExclusao();
+        carregarSolicitacoesDados();
     }
 }, 10000);
 
@@ -220,7 +222,6 @@ async function carregarAtendimentosGestao() {
 }
 
 
-
 // CARREGAR SOLICITAÇÕES DE EXCLUSÃO DE CONTA
 async function carregarSolicitacoesExclusao() {
 
@@ -336,6 +337,173 @@ async function carregarSolicitacoesExclusao() {
     }
 }
 
+// CARREGAR SOLICITAÇÕES DE ACESSO AOS DADOS PESSOAIS
+async function carregarSolicitacoesDados() {
+
+    const token = localStorage.getItem("token");
+
+    const tabela = document.getElementById("tabelaSolicitacoesDados");
+    const contador = document.getElementById("qtdSolicitacoesDados");
+
+    try {
+
+        const resposta = await fetch(
+            `${API_URL}/api/solicitacoes-dados/gestao`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível carregar as solicitações de acesso aos dados.");
+        }
+
+        const solicitacoes = await resposta.json();
+
+        tabela.innerHTML = "";
+        contador.textContent = solicitacoes.length;
+
+        if (solicitacoes.length === 0) {
+
+            const linha = document.createElement("tr");
+            const coluna = document.createElement("td");
+
+            coluna.colSpan = 4;
+            coluna.textContent = "Nenhuma solicitação de acesso aos dados registrada.";
+
+            linha.appendChild(coluna);
+            tabela.appendChild(linha);
+
+            return;
+        }
+
+        solicitacoes.forEach(function (solicitacao) {
+
+            const linha = document.createElement("tr");
+
+            const protocolo = document.createElement("td");
+            protocolo.textContent = solicitacao.id;
+
+            const data = document.createElement("td");
+            data.textContent = solicitacao.dataSolicitacao
+                ? new Date(solicitacao.dataSolicitacao).toLocaleString("pt-BR")
+                : "Não informada";
+
+            const tipo = document.createElement("td");
+            tipo.textContent = solicitacao.tipo || "Não informado";
+
+            const status = document.createElement("td");
+status.textContent = solicitacao.status || "Não informado";
+
+const acoes = document.createElement("td");
+
+if (solicitacao.status === "PENDENTE") {
+
+    const btnAprovar = document.createElement("button");
+    btnAprovar.textContent = "Aprovar";
+    btnAprovar.className = "btn-aprovar";
+
+    btnAprovar.addEventListener("click", function () {
+        analisarSolicitacaoDados(solicitacao.id, "APROVADA");
+    });
+
+    const btnRecusar = document.createElement("button");
+    btnRecusar.textContent = "Recusar";
+    btnRecusar.className = "btn-recusar";
+
+    btnRecusar.addEventListener("click", function () {
+        analisarSolicitacaoDados(solicitacao.id, "RECUSADA");
+    });
+
+    acoes.appendChild(btnAprovar);
+    acoes.appendChild(btnRecusar);
+
+} else {
+
+    acoes.textContent = "Solicitação analisada";
+
+}
+
+linha.appendChild(protocolo);
+linha.appendChild(data);
+linha.appendChild(tipo);
+linha.appendChild(status);
+linha.appendChild(acoes);
+
+tabela.appendChild(linha);
+
+        });
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar solicitações de acesso aos dados:", erro);
+
+        tabela.innerHTML = `
+            <tr>
+                <td colspan="4">Não foi possível carregar as solicitações.</td>
+            </tr>
+        `;
+
+    }
+}
+
+// APROVAR OU RECUSAR SOLICITAÇÃO DE ACESSO AOS DADOS
+async function analisarSolicitacaoDados(id, decisao) {
+
+    const token = localStorage.getItem("token");
+
+    const mensagem = decisao === "APROVADA"
+        ? "Deseja aprovar esta solicitação de acesso aos dados?"
+        : "Deseja recusar esta solicitação de acesso aos dados?";
+
+    if (!confirm(mensagem)) {
+        return;
+    }
+
+    try {
+
+        const resposta = await fetch(
+            `${API_URL}/api/solicitacoes-dados/${id}/decisao`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    decisao: decisao
+                })
+            }
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                dados.message ||
+                dados.mensagem ||
+                "Não foi possível registrar a decisão."
+            );
+        }
+
+        alert(
+            decisao === "APROVADA"
+                ? "Solicitação aprovada com sucesso!"
+                : "Solicitação recusada com sucesso!"
+        );
+
+        carregarSolicitacoesDados();
+
+    } catch (erro) {
+
+        console.error("Erro ao analisar solicitação de dados:", erro);
+        alert(erro.message || "Erro ao analisar a solicitação.");
+
+    }
+}
 
 // APROVAR OU RECUSAR SOLICITAÇÃO
 async function analisarSolicitacaoExclusao(id, decisao) {
