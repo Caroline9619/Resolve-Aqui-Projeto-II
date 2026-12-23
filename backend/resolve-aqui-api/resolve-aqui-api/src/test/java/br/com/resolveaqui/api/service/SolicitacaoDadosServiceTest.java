@@ -210,4 +210,26 @@ void deveRecusarSolicitacaoDeAcessoAosDados() {
     verify(solicitacao).setStatus("RECUSADA");
     verify(repository).save(solicitacao);
 }
+
+@Test
+void naoDeveListarSolicitacoesComUsuarioSemId() {
+
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "123.456.789-00",
+            "86999999999",
+            "senha-criptografada"
+    );
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> service.listarMinhasSolicitacoes(usuario)
+    );
+
+    assertEquals("Usuário não autenticado.", erro.getMessage());
+
+    verify(repository, never()).findByUsuarioId(any());
+}
+
 }

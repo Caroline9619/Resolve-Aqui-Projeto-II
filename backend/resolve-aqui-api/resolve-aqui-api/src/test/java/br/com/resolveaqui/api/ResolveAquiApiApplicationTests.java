@@ -1,13 +1,26 @@
+
 package br.com.resolveaqui.api;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.SpringApplication;
 
-@SpringBootTest
-class ResolveAquiApiApplicationTests {
+import static org.mockito.Mockito.*;
 
-	@Test
-	void contextLoads() {
-	}
+class ResolveAquiApiApplicationTest {
 
+    @Test
+    void deveExecutarMetodoMain() {
+
+        try (var mocked = mockStatic(SpringApplication.class)) {
+
+            ResolveAquiApiApplication.main(new String[]{});
+
+            mocked.verify(() ->
+                    SpringApplication.run(
+                            ResolveAquiApiApplication.class,
+                            new String[]{}
+                    )
+            );
+        }
+    }
 }

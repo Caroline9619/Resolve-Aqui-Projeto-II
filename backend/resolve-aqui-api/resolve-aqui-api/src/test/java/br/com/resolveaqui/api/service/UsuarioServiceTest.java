@@ -10,6 +10,10 @@ import br.com.resolveaqui.api.repository.SolicitacaoExclusaoRepository;
 import br.com.resolveaqui.api.security.JwtService;
 import br.com.resolveaqui.api.dto.UsuarioInicialGestorRequestDTO;
 import br.com.resolveaqui.api.dto.LoginRequestDTO;
+import br.com.resolveaqui.api.dto.AtualizarPerfilRequestDTO;
+import br.com.resolveaqui.api.dto.AlterarSenhaRequestDTO;
+import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -406,6 +410,728 @@ void naoDeveRealizarLoginComContaComExclusaoAprovada() {
     );
 
     verify(jwtService, never()).gerarToken(any(Usuario.class));
+}
+
+
+@Test
+void deveListarTodosOsUsuarios() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    when(repository.findAll()).thenReturn(List.of(usuario));
+
+    var resultado = usuarioService.listarTodos();
+
+    assertEquals(1, resultado.size());
+    assertEquals("Maria Silva", resultado.get(0).nome());
+    verify(repository).findAll();
+}
+
+@Test
+void deveRetornarListaVaziaQuandoNaoExistiremUsuarios() {
+    when(repository.findAll()).thenReturn(List.of());
+
+    var resultado = usuarioService.listarTodos();
+
+    assertTrue(resultado.isEmpty());
+}
+
+@Test
+void naoDeveCadastrarGestorSemChaveConfigurada() {
+    ReflectionTestUtils.setField(
+            usuarioService,
+            "chaveCadastroInicial",
+            ""
+    );
+
+    UsuarioInicialGestorRequestDTO dto =
+            new UsuarioInicialGestorRequestDTO(
+                    "Gestor",
+                    "gestor@email.com",
+                    "11122233344",
+                    "86999999999",
+                    "Senha123!"
+            );
+
+    when(repository.existsByPerfil(PerfilUsuario.GESTOR))
+            .thenReturn(false);
+
+    assertThrows(
+            IllegalStateException.class,
+            () -> usuarioService.cadastrarPrimeiroGestor(dto, "CHAVE")
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveCadastrarGestorComEmailDuplicado() {
+    UsuarioInicialGestorRequestDTO dto =
+            new UsuarioInicialGestorRequestDTO(
+                    "Gestor",
+                    "gestor@email.com",
+                    "11122233344",
+                    "86999999999",
+                    "Senha123!"
+            );
+
+    when(repository.existsByPerfil(PerfilUsuario.GESTOR))
+            .thenReturn(false);
+    when(repository.existsByEmail(dto.email())).thenReturn(true);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.cadastrarPrimeiroGestor(
+                    dto, "CHAVE-TESTE-123"
+            )
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveCadastrarGestorComCpfDuplicado() {
+    UsuarioInicialGestorRequestDTO dto =
+            new UsuarioInicialGestorRequestDTO(
+                    "Gestor",
+                    "gestor@email.com",
+                    "11122233344",
+                    "86999999999",
+                    "Senha123!"
+            );
+
+    when(repository.existsByPerfil(PerfilUsuario.GESTOR))
+            .thenReturn(false);
+    when(repository.existsByEmail(dto.email())).thenReturn(false);
+    when(repository.existsByCpf(dto.cpf())).thenReturn(true);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.cadastrarPrimeiroGestor(
+                    dto, "CHAVE-TESTE-123"
+            )
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void deveBuscarMeuPerfil() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+
+    var resultado = usuarioService.buscarMeuPerfil(usuario);
+
+    assertEquals("Maria Silva", resultado.nome());
+    assertEquals("maria@email.com", resultado.email());
+}
+
+@Test
+void naoDeveBuscarPerfilDeUsuarioNaoAutenticado() {
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.buscarMeuPerfil(null)
+    );
+}
+
+@Test
+void naoDeveBuscarPerfilQuandoUsuarioNaoPossuiId() {
+    Usuario usuario = new Usuario();
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.buscarMeuPerfil(usuario)
+    );
+}
+
+@Test
+void naoDeveBuscarPerfilQuandoUsuarioNaoExiste() {
+    Usuario usuario = new Usuario();
+    ReflectionTestUtils.setField(usuario, "id", 99L);
+
+    when(repository.findById(99L)).thenReturn(Optional.empty());
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.buscarMeuPerfil(usuario)
+    );
+}
+
+@Test
+void deveAtualizarMeuPerfil() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AtualizarPerfilRequestDTO dto = new AtualizarPerfilRequestDTO(
+            "Maria Souza",
+            "maria.nova@email.com",
+            "86988888888"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+    when(repository.existsByEmailAndIdNot("maria.nova@email.com", 1L))
+            .thenReturn(false);
+    when(repository.save(any(Usuario.class)))
+            .thenAnswer(invocacao -> invocacao.getArgument(0));
+    when(jwtService.gerarToken(any(Usuario.class)))
+            .thenReturn("novo-token");
+
+    var resultado = usuarioService.atualizarMeuPerfil(usuario, dto);
+
+    assertEquals("Maria Souza", resultado.nome());
+    assertEquals("maria.nova@email.com", resultado.email());
+    assertEquals("novo-token", resultado.token());
+
+    verify(repository).save(usuario);
+}
+
+@Test
+void naoDeveAtualizarPerfilComEmailDuplicado() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AtualizarPerfilRequestDTO dto = new AtualizarPerfilRequestDTO(
+            "Maria Souza",
+            "outro@email.com",
+            "86988888888"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+    when(repository.existsByEmailAndIdNot("outro@email.com", 1L))
+            .thenReturn(true);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.atualizarMeuPerfil(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void deveAlterarMinhaSenha() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha-antiga"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AlterarSenhaRequestDTO dto = new AlterarSenhaRequestDTO(
+            "SenhaAntiga123!",
+            "SenhaNova123!"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+    when(passwordEncoder.matches("SenhaAntiga123!", "senha-antiga"))
+            .thenReturn(true);
+    when(passwordEncoder.encode("SenhaNova123!"))
+            .thenReturn("senha-nova-criptografada");
+
+    usuarioService.alterarMinhaSenha(usuario, dto);
+
+    assertEquals("senha-nova-criptografada", usuario.getSenha());
+    verify(repository).save(usuario);
+}
+
+@Test
+void naoDeveAlterarSenhaComSenhaAtualIncorreta() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha-antiga"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AlterarSenhaRequestDTO dto = new AlterarSenhaRequestDTO(
+            "SenhaErrada123!",
+            "SenhaNova123!"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+    when(passwordEncoder.matches("SenhaErrada123!", "senha-antiga"))
+            .thenReturn(false);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.alterarMinhaSenha(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAlterarSenhaComNovaSenhaMenorQueOitoCaracteres() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha-antiga"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AlterarSenhaRequestDTO dto = new AlterarSenhaRequestDTO(
+            "SenhaAntiga123!",
+            "1234567"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+    when(passwordEncoder.matches("SenhaAntiga123!", "senha-antiga"))
+            .thenReturn(true);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.alterarMinhaSenha(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+
+@Test
+void naoDeveCadastrarServidorComEmailDuplicado() {
+    UsuarioInternoRequestDTO dto = new UsuarioInternoRequestDTO(
+            "João Silva",
+            "joao@email.com",
+            "98765432100",
+            "86988888888",
+            "Senha123!",
+            PerfilUsuario.SERVIDOR
+    );
+
+    when(repository.existsByEmail(dto.email())).thenReturn(true);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.cadastrarInterno(dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveCadastrarServidorComCpfDuplicado() {
+    UsuarioInternoRequestDTO dto = new UsuarioInternoRequestDTO(
+            "João Silva",
+            "joao@email.com",
+            "98765432100",
+            "86988888888",
+            "Senha123!",
+            PerfilUsuario.SERVIDOR
+    );
+
+    when(repository.existsByEmail(dto.email())).thenReturn(false);
+    when(repository.existsByCpf(dto.cpf())).thenReturn(true);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.cadastrarInterno(dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveCadastrarGestorComChaveNula() {
+    UsuarioInicialGestorRequestDTO dto =
+            new UsuarioInicialGestorRequestDTO(
+                    "Gestor",
+                    "gestor@email.com",
+                    "11122233344",
+                    "86999999999",
+                    "Senha123!"
+            );
+
+    when(repository.existsByPerfil(PerfilUsuario.GESTOR))
+            .thenReturn(false);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.cadastrarPrimeiroGestor(dto, null)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveRealizarLoginQuandoUsuarioNaoExiste() {
+    LoginRequestDTO dto = new LoginRequestDTO(
+            "inexistente@email.com",
+            "Senha123!"
+    );
+
+    when(repository.findByEmail("inexistente@email.com"))
+            .thenReturn(Optional.empty());
+
+    when(repository.findByCpf("inexistente@email.com"))
+            .thenReturn(Optional.empty());
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.login(dto)
+    );
+
+    verify(jwtService, never()).gerarToken(any(Usuario.class));
+}
+
+@Test
+void naoDeveAtualizarPerfilComNomeNulo() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AtualizarPerfilRequestDTO dto = new AtualizarPerfilRequestDTO(
+            null,
+            "maria.nova@email.com",
+            "86988888888"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.atualizarMeuPerfil(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAtualizarPerfilComEmailEmBranco() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AtualizarPerfilRequestDTO dto = new AtualizarPerfilRequestDTO(
+            "Maria Silva",
+            "   ",
+            "86988888888"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.atualizarMeuPerfil(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAtualizarPerfilComCelularNulo() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AtualizarPerfilRequestDTO dto = new AtualizarPerfilRequestDTO(
+            "Maria Silva",
+            "maria.nova@email.com",
+            null
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.atualizarMeuPerfil(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAlterarSenhaComSenhaAtualEmBranco() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha-antiga"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AlterarSenhaRequestDTO dto = new AlterarSenhaRequestDTO(
+            "   ",
+            "SenhaNova123!"
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.alterarMinhaSenha(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAlterarSenhaComNovaSenhaNula() {
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha-antiga"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AlterarSenhaRequestDTO dto = new AlterarSenhaRequestDTO(
+            "SenhaAntiga123!",
+            null
+    );
+
+    when(repository.findById(1L)).thenReturn(Optional.of(usuario));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.alterarMinhaSenha(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAtualizarPerfilComNomeEmBranco() {
+
+    Usuario usuarioTeste = new Usuario(
+            "Usuário Teste",
+            "teste@resolveaqui.com",
+            "12345678900",
+            "86999999999",
+            "senha-criptografada"
+    );
+
+    ReflectionTestUtils.setField(usuarioTeste, "id", 1L);
+
+when(repository.findById(1L))
+        .thenReturn(Optional.of(usuarioTeste));
+
+    AtualizarPerfilRequestDTO dto =
+            new AtualizarPerfilRequestDTO(
+                    "   ",
+                    "novo@resolveaqui.com",
+                    "86999999999"
+            );
+
+    IllegalArgumentException excecao = assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.atualizarMeuPerfil(usuarioTeste, dto)
+    );
+
+    assertEquals(
+            "Preencha todos os campos obrigatórios.",
+            excecao.getMessage()
+    );
+}
+
+@Test
+void naoDeveAtualizarPerfilComEmailNulo() {
+
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AtualizarPerfilRequestDTO dto = new AtualizarPerfilRequestDTO(
+            "Maria Silva",
+            null,
+            "86988888888"
+    );
+
+    when(repository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.atualizarMeuPerfil(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAtualizarPerfilComCelularEmBranco() {
+
+    Usuario usuario = new Usuario(
+            "Maria Silva",
+            "maria@email.com",
+            "12345678900",
+            "86999999999",
+            "senha"
+    );
+
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+
+    AtualizarPerfilRequestDTO dto = new AtualizarPerfilRequestDTO(
+            "Maria Silva",
+            "maria@email.com",
+            "   "
+    );
+
+    when(repository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.atualizarMeuPerfil(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveCadastrarGestorQuandoChaveConfiguradaEhNula() {
+
+    ReflectionTestUtils.setField(
+            usuarioService,
+            "chaveCadastroInicial",
+            null
+    );
+
+    UsuarioInicialGestorRequestDTO dto =
+            new UsuarioInicialGestorRequestDTO(
+                    "Gestor",
+                    "gestor@email.com",
+                    "11122233344",
+                    "86999999999",
+                    "Senha123!"
+            );
+
+    when(repository.existsByPerfil(PerfilUsuario.GESTOR))
+            .thenReturn(false);
+
+    assertThrows(
+            IllegalStateException.class,
+            () -> usuarioService.cadastrarPrimeiroGestor(dto, "CHAVE")
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAlterarSenhaQuandoSenhaAtualEhNula() {
+
+    Usuario usuario = new Usuario();
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+    usuario.setSenha("senha-criptografada");
+
+    when(repository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    AlterarSenhaRequestDTO dto =
+            new AlterarSenhaRequestDTO(null, "NovaSenha123!");
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.alterarMinhaSenha(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAlterarSenhaQuandoNovaSenhaEstaEmBranco() {
+
+    Usuario usuario = new Usuario();
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+    usuario.setSenha("senha-criptografada");
+
+    when(repository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    AlterarSenhaRequestDTO dto =
+            new AlterarSenhaRequestDTO("SenhaAtual123!", "   ");
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.alterarMinhaSenha(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
+}
+
+@Test
+void naoDeveAlterarSenhaQuandoNovaSenhaEhNulaComSenhaAtualValida() {
+
+    Usuario usuario = new Usuario();
+    ReflectionTestUtils.setField(usuario, "id", 1L);
+    usuario.setSenha("senha-criptografada");
+
+    when(repository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    AlterarSenhaRequestDTO dto =
+            new AlterarSenhaRequestDTO("SenhaAtual123!", null);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> usuarioService.alterarMinhaSenha(usuario, dto)
+    );
+
+    verify(repository, never()).save(any(Usuario.class));
 }
 
 }

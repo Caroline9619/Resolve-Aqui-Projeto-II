@@ -550,5 +550,193 @@ void deveAtualizarAnaliseExistente() {
     verify(historicoRepository).save(any(HistoricoOcorrencia.class));
 }
 
+@Test
+void deveCadastrarAnaliseComDecisaoEmBranco() {
+
+    Ocorrencia ocorrencia = new Ocorrencia(
+            "Buraco na rua",
+            "Problema na via pública",
+            "Infraestrutura",
+            "Centro",
+            null,
+            null,
+            StatusOcorrencia.REGISTRADA,
+            null,
+            null
+    );
+
+    ReflectionTestUtils.setField(ocorrencia, "id", 11L);
+
+    AnaliseOcorrenciaRequestDTO dto =
+            new AnaliseOcorrenciaRequestDTO(
+                    "Análise realizada",
+                    "Problema identificado",
+                    11L,
+                    null,
+                    null,
+                    null,
+                    "   ",
+                    null
+            );
+
+    when(ocorrenciaRepository.findById(11L))
+            .thenReturn(Optional.of(ocorrencia));
+
+    when(repository.findByOcorrencia_Id(11L))
+            .thenReturn(Optional.empty());
+
+    when(repository.save(any(AnaliseOcorrencia.class)))
+            .thenAnswer(invocacao -> invocacao.getArgument(0));
+
+    AnaliseOcorrenciaResponseDTO resposta =
+            analiseService.cadastrar(dto);
+
+    assertNotNull(resposta);
+    assertEquals(StatusOcorrencia.EM_ANALISE, ocorrencia.getStatus());
+
+    verify(historicoRepository).save(any(HistoricoOcorrencia.class));
+    verify(repository).save(any(AnaliseOcorrencia.class));
+}
+
+@Test
+void deveImpedirDecisaoResolverComSolucaoEmBranco() {
+
+    Ocorrencia ocorrencia = new Ocorrencia(
+            "Buraco na rua",
+            "Problema na via pública",
+            "Infraestrutura",
+            "Centro",
+            null,
+            null,
+            StatusOcorrencia.REGISTRADA,
+            null,
+            null
+    );
+
+    ReflectionTestUtils.setField(ocorrencia, "id", 12L);
+
+    AnaliseOcorrenciaRequestDTO dto =
+            new AnaliseOcorrenciaRequestDTO(
+                    "Análise concluída",
+                    "Problema identificado",
+                    12L,
+                    "   ",
+                    "João Silva",
+                    java.time.LocalDate.now().plusDays(5),
+                    "RESOLVER",
+                    null
+            );
+
+    when(ocorrenciaRepository.findById(12L))
+            .thenReturn(Optional.of(ocorrencia));
+
+    when(repository.findByOcorrencia_Id(12L))
+            .thenReturn(Optional.empty());
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> analiseService.cadastrar(dto)
+    );
+
+    assertEquals("Informe a solução do servidor.", erro.getMessage());
+
+    verify(repository, never()).save(any(AnaliseOcorrencia.class));
+    verify(ocorrenciaRepository, never()).save(any(Ocorrencia.class));
+}
+
+@Test
+void deveImpedirDecisaoComProfissionalEmBranco() {
+
+    Ocorrencia ocorrencia = new Ocorrencia(
+            "Iluminação pública",
+            "Lâmpada queimada",
+            "Infraestrutura",
+            "Centro",
+            null,
+            null,
+            StatusOcorrencia.REGISTRADA,
+            null,
+            null
+    );
+
+    ReflectionTestUtils.setField(ocorrencia, "id", 13L);
+
+    AnaliseOcorrenciaRequestDTO dto =
+            new AnaliseOcorrenciaRequestDTO(
+                    "Análise concluída",
+                    "Problema identificado",
+                    13L,
+                    "Trocar a lâmpada",
+                    "   ",
+                    java.time.LocalDate.now().plusDays(5),
+                    "RESOLVER",
+                    null
+            );
+
+    when(ocorrenciaRepository.findById(13L))
+            .thenReturn(Optional.of(ocorrencia));
+
+    when(repository.findByOcorrencia_Id(13L))
+            .thenReturn(Optional.empty());
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> analiseService.cadastrar(dto)
+    );
+
+    assertEquals("Informe o profissional responsável.", erro.getMessage());
+
+    verify(repository, never()).save(any(AnaliseOcorrencia.class));
+    verify(ocorrenciaRepository, never()).save(any(Ocorrencia.class));
+}
+
+@Test
+void deveImpedirEncaminhamentoComJustificativaEmBranco() {
+
+    Ocorrencia ocorrencia = new Ocorrencia(
+            "Problema na rede elétrica",
+            "Falha no fornecimento de energia",
+            "Infraestrutura",
+            "Centro",
+            null,
+            null,
+            StatusOcorrencia.REGISTRADA,
+            null,
+            null
+    );
+
+    ReflectionTestUtils.setField(ocorrencia, "id", 14L);
+
+    AnaliseOcorrenciaRequestDTO dto =
+            new AnaliseOcorrenciaRequestDTO(
+                    "Análise concluída",
+                    "Problema identificado",
+                    14L,
+                    "Verificar a rede elétrica",
+                    "João Silva",
+                    java.time.LocalDate.now().plusDays(5),
+                    "ENCAMINHAR",
+                    "   "
+            );
+
+    when(ocorrenciaRepository.findById(14L))
+            .thenReturn(Optional.of(ocorrencia));
+
+    when(repository.findByOcorrencia_Id(14L))
+            .thenReturn(Optional.empty());
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> analiseService.cadastrar(dto)
+    );
+
+    assertEquals(
+            "Informe a justificativa para encaminhar à Gestão Municipal.",
+            erro.getMessage()
+    );
+
+    verify(repository, never()).save(any(AnaliseOcorrencia.class));
+    verify(ocorrenciaRepository, never()).save(any(Ocorrencia.class));
+}
 
 }

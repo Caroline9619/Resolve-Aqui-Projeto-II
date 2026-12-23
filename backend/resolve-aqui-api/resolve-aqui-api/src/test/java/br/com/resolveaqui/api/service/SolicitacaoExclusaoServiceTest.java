@@ -220,4 +220,24 @@ void deveRecusarSolicitacaoPendente() {
     verify(repository).save(solicitacao);
 }
 
+@Test
+void deveRegistrarSolicitacaoComMotivoNulo() {
+
+    Usuario usuario = mock(Usuario.class);
+    when(usuario.getId()).thenReturn(2L);
+
+    when(repository.existsByUsuarioIdAndStatus(2L, "PENDENTE"))
+            .thenReturn(false);
+
+    when(repository.save(any(SolicitacaoExclusao.class)))
+            .thenAnswer(invocacao -> invocacao.getArgument(0));
+
+    SolicitacaoExclusao resultado =
+            service.solicitar(usuario, null);
+
+    assertNotNull(resultado);
+
+    verify(repository).save(any(SolicitacaoExclusao.class));
+}
+
 }

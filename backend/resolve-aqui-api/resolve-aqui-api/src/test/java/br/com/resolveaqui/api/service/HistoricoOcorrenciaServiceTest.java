@@ -175,4 +175,62 @@ void deveConsultarHistoricoDaPropriaOcorrencia() {
     verify(historicoRepository)
             .findByOcorrenciaIdOrderByDataMovimentacaoAsc(10L);
 }
+
+@Test
+void deveImpedirConsultaQuandoAutenticacaoNaoEstaValidada() {
+
+    SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                    "usuario",
+                    null
+            )
+    );
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> historicoService.consultarPorProtocolo(
+                    "RA-2026-000010"
+            )
+    );
+
+    assertEquals(
+            "Usuário não autenticado.",
+            erro.getMessage()
+    );
+
+    verify(ocorrenciaRepository, never())
+            .findByProtocolo(anyString());
+}
+
+@Test
+void deveImpedirConsultaQuandoPrincipalNaoEhUsuario() {
+
+    SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                    "usuario",
+                    null,
+                    List.of(
+                            new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                                    "ROLE_CIDADAO"
+                            )
+                    )
+            )
+    );
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> historicoService.consultarPorProtocolo(
+                    "RA-2026-000010"
+            )
+    );
+
+    assertEquals(
+            "Usuário não autenticado.",
+            erro.getMessage()
+    );
+
+    verify(ocorrenciaRepository, never())
+            .findByProtocolo(anyString());
+}
+
 }

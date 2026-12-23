@@ -310,4 +310,126 @@ void deveListarTodosOsAtendimentos() {
     verify(repository).findAll();
 }
 
+@Test
+void deveCadastrarAtendimentoQuandoRegistradoPorForNulo() {
+
+    Ocorrencia ocorrencia = new Ocorrencia(
+            "Buraco na rua",
+            "Problema na via pública",
+            "Infraestrutura",
+            "Centro",
+            null,
+            null,
+            StatusOcorrencia.REGISTRADA,
+            null,
+            null
+    );
+
+    ReflectionTestUtils.setField(ocorrencia, "id", 8L);
+
+    AtendimentoRequestDTO dto = new AtendimentoRequestDTO(
+            "Reparo iniciado na via.",
+            8L,
+            null,
+            null,
+            null,
+            null
+    );
+
+    when(ocorrenciaRepository.findById(8L))
+            .thenReturn(Optional.of(ocorrencia));
+
+    when(repository.save(any(Atendimento.class)))
+            .thenAnswer(invocacao -> invocacao.getArgument(0));
+
+    AtendimentoResponseDTO resposta =
+            atendimentoService.cadastrar(dto);
+
+    assertNotNull(resposta);
+    assertEquals(StatusOcorrencia.EM_ATENDIMENTO, ocorrencia.getStatus());
+
+    verify(repository).save(any(Atendimento.class));
+    verify(historicoRepository).save(any(HistoricoOcorrencia.class));
+}
+
+@Test
+void deveRejeitarAtendimentoDaGestaoComTipoDecisaoEmBranco() {
+
+    Ocorrencia ocorrencia = new Ocorrencia(
+            "Falta de água",
+            "Problema no abastecimento",
+            "Abastecimento",
+            "Centro",
+            null,
+            null,
+            StatusOcorrencia.EM_ANALISE,
+            null,
+            null
+    );
+
+    when(ocorrenciaRepository.findById(9L))
+            .thenReturn(Optional.of(ocorrencia));
+
+    AtendimentoRequestDTO dto = new AtendimentoRequestDTO(
+            "Providenciar manutenção.",
+            9L,
+            "   ",
+            "Maria Silva",
+            java.time.LocalDate.now().plusDays(10),
+            "Gestão Municipal"
+    );
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> atendimentoService.cadastrar(dto)
+    );
+
+    assertEquals(
+            "Informe o tipo de decisão da Gestão Municipal.",
+            erro.getMessage()
+    );
+
+    verify(repository, never()).save(any(Atendimento.class));
+}
+
+@Test
+void deveRejeitarAtendimentoDaGestaoComProfissionalNulo() {
+
+    Ocorrencia ocorrencia = new Ocorrencia(
+            "Falta de água",
+            "Problema no abastecimento",
+            "Abastecimento",
+            "Centro",
+            null,
+            null,
+            StatusOcorrencia.EM_ANALISE,
+            null,
+            null
+    );
+
+    when(ocorrenciaRepository.findById(10L))
+            .thenReturn(Optional.of(ocorrencia));
+
+    AtendimentoRequestDTO dto = new AtendimentoRequestDTO(
+            "Providenciar manutenção.",
+            10L,
+            "APROVAR",
+            null,
+            java.time.LocalDate.now().plusDays(10),
+            "Gestão Municipal"
+    );
+
+    IllegalArgumentException erro = assertThrows(
+            IllegalArgumentException.class,
+            () -> atendimentoService.cadastrar(dto)
+    );
+
+    assertEquals(
+            "Informe o profissional responsável.",
+            erro.getMessage()
+    );
+
+    verify(repository, never()).save(any(Atendimento.class));
+}
+
 }

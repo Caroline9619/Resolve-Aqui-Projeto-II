@@ -11,6 +11,7 @@ import br.com.resolveaqui.api.repository.OcorrenciaRepository;
 import br.com.resolveaqui.api.repository.OrgaoRepository;
 import br.com.resolveaqui.api.repository.UsuarioRepository;
 import br.com.resolveaqui.api.repository.HistoricoOcorrenciaRepository;
+import br.com.resolveaqui.api.model.Orgao;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -243,4 +244,311 @@ class OcorrenciaServiceTest {
 
         verify(repository).findByUsuarioId(1L);
     }
+
+    @Test
+void devePermitirNovoCadastroQuandoOcorrenciaSemelhanteEstiverConcluida() {
+
+    autenticarUsuario();
+
+    when(usuarioRepository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    Ocorrencia existente = new Ocorrencia(
+            "Buraco na rua",
+            "Descrição anterior",
+            "Infraestrutura",
+            "Rua de Teste, Centro",
+            null,
+            Prioridade.MEDIA,
+            StatusOcorrencia.CONCLUIDA,
+            usuario,
+            null
+    );
+
+    when(repository
+            .findByCategoriaIgnoreCaseAndLocalizacaoContainingIgnoreCase(
+                    "Infraestrutura",
+                    "Rua de Teste, Centro"
+            ))
+            .thenReturn(List.of(existente));
+
+    when(repository.save(any(Ocorrencia.class)))
+            .thenAnswer(invocacao -> {
+
+                Ocorrencia ocorrencia = invocacao.getArgument(0);
+
+                if (ocorrencia.getId() == null) {
+                    ocorrencia.setId(2L);
+                }
+
+                if (ocorrencia.getDataRegistro() == null) {
+                    ocorrencia.setDataRegistro(LocalDateTime.now());
+                }
+
+                return ocorrencia;
+            });
+
+    OcorrenciaResponseDTO resultado = service.cadastrar(criarDTO());
+
+    assertNotNull(resultado);
+    assertEquals("Buraco na rua", resultado.titulo());
+
+    verify(repository, times(2)).save(any(Ocorrencia.class));
+    verify(historicoRepository).save(any());
+}
+
+@Test
+void naoDeveCadastrarOcorrenciaComTituloIgualAposNormalizacao() {
+
+    autenticarUsuario();
+
+    when(usuarioRepository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    Ocorrencia existente = new Ocorrencia(
+            "  BURACO   NA RUA  ",
+            "Descrição anterior",
+            "Infraestrutura",
+            "Rua de Teste, Centro",
+            null,
+            Prioridade.MEDIA,
+            StatusOcorrencia.REGISTRADA,
+            usuario,
+            null
+    );
+
+    when(repository
+            .findByCategoriaIgnoreCaseAndLocalizacaoContainingIgnoreCase(
+                    "Infraestrutura",
+                    "Rua de Teste, Centro"
+            ))
+            .thenReturn(List.of(existente));
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> service.cadastrar(criarDTO())
+    );
+
+    verify(repository, never()).save(any(Ocorrencia.class));
+}
+
+@Test
+void naoDeveCadastrarOcorrenciaComOrgaoInexistente() {
+
+    autenticarUsuario();
+
+    when(usuarioRepository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    when(repository
+            .findByCategoriaIgnoreCaseAndLocalizacaoContainingIgnoreCase(
+                    "Infraestrutura",
+                    "Rua de Teste, Centro"
+            ))
+            .thenReturn(List.of());
+
+    when(orgaoRepository.findById(99L))
+            .thenReturn(Optional.empty());
+
+    OcorrenciaRequestDTO dto = new OcorrenciaRequestDTO(
+            "Buraco na rua",
+            "Existe um buraco na via pública.",
+            "Infraestrutura",
+            "Rua de Teste, Centro",
+            null,
+            "MEDIA",
+            99L
+    );
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> service.cadastrar(dto)
+    );
+
+    verify(repository, never()).save(any(Ocorrencia.class));
+    verify(historicoRepository, never()).save(any());
+}
+
+@Test
+void deveCadastrarOcorrenciaComOrgaoExistente() {
+
+    autenticarUsuario();
+
+    when(usuarioRepository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    when(repository
+            .findByCategoriaIgnoreCaseAndLocalizacaoContainingIgnoreCase(
+                    "Infraestrutura",
+                    "Rua de Teste, Centro"
+            ))
+            .thenReturn(List.of());
+
+    Orgao orgao = new Orgao();
+    ReflectionTestUtils.setField(orgao, "id", 1L);
+
+    when(orgaoRepository.findById(1L))
+            .thenReturn(Optional.of(orgao));
+
+    OcorrenciaRequestDTO dto = new OcorrenciaRequestDTO(
+            "Buraco na rua",
+            "Existe um buraco na via pública.",
+            "Infraestrutura",
+            "Rua de Teste, Centro",
+            null,
+            "MEDIA",
+            1L
+    );
+
+    when(repository.save(any(Ocorrencia.class)))
+            .thenAnswer(invocacao -> {
+
+                Ocorrencia ocorrencia = invocacao.getArgument(0);
+
+                if (ocorrencia.getId() == null) {
+                    ocorrencia.setId(3L);
+                }
+
+                if (ocorrencia.getDataRegistro() == null) {
+                    ocorrencia.setDataRegistro(LocalDateTime.now());
+                }
+
+                return ocorrencia;
+            });
+
+    OcorrenciaResponseDTO resultado = service.cadastrar(dto);
+
+    assertNotNull(resultado);
+    assertEquals("Buraco na rua", resultado.titulo());
+
+    verify(orgaoRepository).findById(1L);
+    verify(repository, times(2)).save(any(Ocorrencia.class));
+    verify(historicoRepository).save(any());
+}
+
+@Test
+void devePermitirCadastroQuandoOcorrenciaExistentePossuiTituloNulo() {
+
+    autenticarUsuario();
+
+    when(usuarioRepository.findById(1L))
+            .thenReturn(Optional.of(usuario));
+
+    Ocorrencia existente = new Ocorrencia(
+            null,
+            "Descrição anterior",
+            "Infraestrutura",
+            "Rua de Teste, Centro",
+            null,
+            Prioridade.MEDIA,
+            StatusOcorrencia.REGISTRADA,
+            usuario,
+            null
+    );
+
+    when(repository
+            .findByCategoriaIgnoreCaseAndLocalizacaoContainingIgnoreCase(
+                    "Infraestrutura",
+                    "Rua de Teste, Centro"
+            ))
+            .thenReturn(List.of(existente));
+
+    when(repository.save(any(Ocorrencia.class)))
+            .thenAnswer(invocacao -> {
+
+                Ocorrencia ocorrencia = invocacao.getArgument(0);
+
+                if (ocorrencia.getId() == null) {
+                    ocorrencia.setId(4L);
+                }
+
+                if (ocorrencia.getDataRegistro() == null) {
+                    ocorrencia.setDataRegistro(LocalDateTime.now());
+                }
+
+                return ocorrencia;
+            });
+
+    OcorrenciaResponseDTO resultado = service.cadastrar(criarDTO());
+
+    assertNotNull(resultado);
+    assertEquals("Buraco na rua", resultado.titulo());
+
+    verify(repository, times(2)).save(any(Ocorrencia.class));
+}
+
+@Test
+void naoDeveListarMinhasOcorrenciasComAutenticacaoNaoAutenticada() {
+
+    Authentication autenticacao = mock(Authentication.class);
+
+    when(autenticacao.isAuthenticated()).thenReturn(false);
+
+    SecurityContextHolder.getContext()
+            .setAuthentication(autenticacao);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> service.listarMinhas()
+    );
+
+    verify(repository, never()).findByUsuarioId(any());
+}
+
+@Test
+void naoDeveCadastrarOcorrenciaComAutenticacaoNaoAutenticada() {
+
+    Authentication autenticacao = mock(Authentication.class);
+
+    when(autenticacao.isAuthenticated()).thenReturn(false);
+
+    SecurityContextHolder.getContext()
+            .setAuthentication(autenticacao);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> service.cadastrar(criarDTO())
+    );
+
+    verify(usuarioRepository, never()).findById(any());
+    verify(repository, never()).save(any(Ocorrencia.class));
+}
+
+@Test
+void naoDeveListarMinhasOcorrenciasComPrincipalInvalido() {
+
+    Authentication autenticacao = mock(Authentication.class);
+
+    when(autenticacao.isAuthenticated()).thenReturn(true);
+    when(autenticacao.getPrincipal()).thenReturn("usuario-teste");
+
+    SecurityContextHolder.getContext()
+            .setAuthentication(autenticacao);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> service.listarMinhas()
+    );
+
+    verify(repository, never()).findByUsuarioId(any());
+}
+
+@Test
+void naoDeveCadastrarOcorrenciaComPrincipalInvalido() {
+    Authentication autenticacao = mock(Authentication.class);
+
+    when(autenticacao.isAuthenticated()).thenReturn(true);
+    when(autenticacao.getPrincipal()).thenReturn("usuario-teste");
+
+    SecurityContextHolder.getContext().setAuthentication(autenticacao);
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> service.cadastrar(criarDTO())
+    );
+
+    verify(usuarioRepository, never()).findById(any());
+    verify(repository, never()).save(any(Ocorrencia.class));
+}
+
 }
