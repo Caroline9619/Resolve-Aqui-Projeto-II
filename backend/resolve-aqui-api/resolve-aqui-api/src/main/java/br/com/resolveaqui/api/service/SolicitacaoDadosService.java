@@ -14,11 +14,14 @@ import br.com.resolveaqui.api.repository.SolicitacaoDadosRepository;
 public class SolicitacaoDadosService {
 
     private final SolicitacaoDadosRepository repository;
+    private final NotificacaoEmailService notificacaoEmailService;
 
     public SolicitacaoDadosService(
-            SolicitacaoDadosRepository repository) {
-        this.repository = repository;
-    }
+        SolicitacaoDadosRepository repository,
+        NotificacaoEmailService notificacaoEmailService) {
+    this.repository = repository;
+    this.notificacaoEmailService = notificacaoEmailService;
+}
 
     @Transactional
     public SolicitacaoDadosResponseDTO solicitarAcesso(Usuario usuario) {
@@ -34,7 +37,17 @@ public class SolicitacaoDadosService {
 
         SolicitacaoDados salva = repository.save(solicitacao);
 
-        return SolicitacaoDadosResponseDTO.fromEntity(salva);
+notificacaoEmailService.enviarEmail(
+        usuario.getEmail(),
+        "Solicitação de acesso aos dados recebida - Resolve Aqui",
+        "Olá, " + usuario.getNome() + "!\n\n"
+                + "Recebemos sua solicitação de acesso aos seus dados pessoais.\n"
+                + "Tipo: Acesso aos dados pessoais\n"
+                + "Status: Pendente\n\n"
+                + "Sua solicitação será analisada pela Gestão Municipal."
+);
+
+return SolicitacaoDadosResponseDTO.fromEntity(salva);
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +99,19 @@ public class SolicitacaoDadosService {
 
         SolicitacaoDados salva = repository.save(solicitacao);
 
-        return SolicitacaoDadosResponseDTO.fromEntity(salva);
+String mensagem = "APROVADA".equals(decisao)
+        ? "Sua solicitação de acesso aos dados pessoais foi aprovada."
+        : "Sua solicitação de acesso aos dados pessoais foi recusada.";
+
+notificacaoEmailService.enviarEmail(
+        salva.getUsuario().getEmail(),
+        "Resultado da solicitação de acesso aos dados - Resolve Aqui",
+        "Olá, " + salva.getUsuario().getNome() + "!\n\n"
+                + mensagem + "\n"
+                + "Status: " + decisao + "\n\n"
+                + "Acesse o sistema Resolve Aqui para mais informações."
+);
+
+return SolicitacaoDadosResponseDTO.fromEntity(salva);
     }
 }

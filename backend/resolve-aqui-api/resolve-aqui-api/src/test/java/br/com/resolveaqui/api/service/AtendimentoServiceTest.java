@@ -24,6 +24,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 
 @ExtendWith(MockitoExtension.class)
 class AtendimentoServiceTest {
@@ -37,8 +39,24 @@ class AtendimentoServiceTest {
     @Mock
     private HistoricoOcorrenciaRepository historicoRepository;
 
+    @Mock
+private NotificacaoEmailService notificacaoEmailService;
+
     @InjectMocks
     private AtendimentoService atendimentoService;
+
+private void configurarUsuarioDaOcorrencia(Ocorrencia ocorrencia) {
+    br.com.resolveaqui.api.model.Usuario usuario =
+            new br.com.resolveaqui.api.model.Usuario(
+                    "Maria Silva",
+                    "maria@email.com",
+                    "123.456.789-00",
+                    "86999999999",
+                    "senha-criptografada"
+            );
+
+    ReflectionTestUtils.setField(ocorrencia, "usuario", usuario);
+}
 
     @Test
     void deveCadastrarAtendimentoDoServidor() {
@@ -56,6 +74,7 @@ class AtendimentoServiceTest {
         );
 
         ReflectionTestUtils.setField(ocorrencia, "id", 1L);
+        configurarUsuarioDaOcorrencia(ocorrencia);
 
         AtendimentoRequestDTO dto = new AtendimentoRequestDTO(
                 "Reparo iniciado na via.",
@@ -81,6 +100,11 @@ class AtendimentoServiceTest {
         verify(ocorrenciaRepository).save(ocorrencia);
         verify(historicoRepository).save(any(HistoricoOcorrencia.class));
         verify(repository).save(any(Atendimento.class));
+        verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Atendimento iniciado - Resolve Aqui"),
+        contains("Status: Em atendimento")
+);
     }
 
     @Test
@@ -99,6 +123,7 @@ void deveCadastrarAtendimentoDaGestaoMunicipal() {
     );
 
     ReflectionTestUtils.setField(ocorrencia, "id", 2L);
+    configurarUsuarioDaOcorrencia(ocorrencia);
 
     AtendimentoRequestDTO dto = new AtendimentoRequestDTO(
             "Providenciar manutenção na rede.",
@@ -124,6 +149,11 @@ void deveCadastrarAtendimentoDaGestaoMunicipal() {
     verify(ocorrenciaRepository).save(ocorrencia);
     verify(historicoRepository).save(any(HistoricoOcorrencia.class));
     verify(repository).save(any(Atendimento.class));
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Atendimento iniciado - Resolve Aqui"),
+        contains("Status: Em atendimento")
+);
 }
 
 @Test
@@ -326,6 +356,7 @@ void deveCadastrarAtendimentoQuandoRegistradoPorForNulo() {
     );
 
     ReflectionTestUtils.setField(ocorrencia, "id", 8L);
+    configurarUsuarioDaOcorrencia(ocorrencia);
 
     AtendimentoRequestDTO dto = new AtendimentoRequestDTO(
             "Reparo iniciado na via.",
@@ -350,6 +381,11 @@ void deveCadastrarAtendimentoQuandoRegistradoPorForNulo() {
 
     verify(repository).save(any(Atendimento.class));
     verify(historicoRepository).save(any(HistoricoOcorrencia.class));
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Atendimento iniciado - Resolve Aqui"),
+        contains("Status: Em atendimento")
+);
 }
 
 @Test

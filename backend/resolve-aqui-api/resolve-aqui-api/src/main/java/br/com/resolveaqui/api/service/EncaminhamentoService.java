@@ -24,17 +24,20 @@ public class EncaminhamentoService {
     private final OcorrenciaRepository ocorrenciaRepository;
     private final OrgaoRepository orgaoRepository;
     private final HistoricoOcorrenciaRepository historicoRepository;
+    private final NotificacaoEmailService notificacaoEmailService;
 
-    public EncaminhamentoService(
+   public EncaminhamentoService(
         EncaminhamentoRepository repository,
         OcorrenciaRepository ocorrenciaRepository,
         OrgaoRepository orgaoRepository,
-        HistoricoOcorrenciaRepository historicoRepository) {
+        HistoricoOcorrenciaRepository historicoRepository,
+        NotificacaoEmailService notificacaoEmailService) {
 
     this.repository = repository;
     this.ocorrenciaRepository = ocorrenciaRepository;
     this.orgaoRepository = orgaoRepository;
     this.historicoRepository = historicoRepository;
+    this.notificacaoEmailService = notificacaoEmailService;
 }
     @Transactional
     public EncaminhamentoResponseDTO cadastrar(
@@ -75,7 +78,17 @@ HistoricoOcorrencia historico = new HistoricoOcorrencia(
 );
 
 historicoRepository.save(historico);
-
+notificacaoEmailService.enviarEmail(
+        ocorrencia.getUsuario().getEmail(),
+        "Ocorrência encaminhada - Resolve Aqui",
+        "Olá, " + ocorrencia.getUsuario().getNome() + "!\n\n"
+                + "Sua ocorrência foi encaminhada para um órgão responsável.\n"
+                + "Protocolo: " + ocorrencia.getProtocolo() + "\n"
+                + "Órgão: " + orgao.getNome() + "\n"
+                + "Justificativa: " + dto.observacao() + "\n"
+                + "Status: Encaminhada\n\n"
+                + "Acompanhe sua ocorrência pelo sistema Resolve Aqui."
+);
         return EncaminhamentoResponseDTO.fromEntity(
                 encaminhamentoSalvo
         );

@@ -15,17 +15,25 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 
 class SolicitacaoDadosServiceTest {
 
     private SolicitacaoDadosRepository repository;
-    private SolicitacaoDadosService service;
+private NotificacaoEmailService notificacaoEmailService;
+private SolicitacaoDadosService service;
 
     @BeforeEach
-    void configurar() {
-        repository = mock(SolicitacaoDadosRepository.class);
-        service = new SolicitacaoDadosService(repository);
-    }
+void configurar() {
+    repository = mock(SolicitacaoDadosRepository.class);
+    notificacaoEmailService = mock(NotificacaoEmailService.class);
+
+    service = new SolicitacaoDadosService(
+            repository,
+            notificacaoEmailService
+    );
+}
 
     @Test
     void naoDeveSolicitarAcessoSemUsuarioAutenticado() {
@@ -158,6 +166,8 @@ void deveSolicitarAcessoAosDadosComSucesso() {
 
     Usuario usuario = mock(Usuario.class);
     when(usuario.getId()).thenReturn(1L);
+    when(usuario.getEmail()).thenReturn("maria@email.com");
+when(usuario.getNome()).thenReturn("Maria Silva");
 
     when(repository.save(any(SolicitacaoDados.class)))
             .thenAnswer(invocacao -> invocacao.getArgument(0));
@@ -167,6 +177,11 @@ void deveSolicitarAcessoAosDadosComSucesso() {
 
     assertNotNull(resultado);
     verify(repository).save(any(SolicitacaoDados.class));
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Solicitação de acesso aos dados recebida - Resolve Aqui"),
+        contains("Status: Pendente")
+);
 }
 
 @Test
@@ -174,6 +189,12 @@ void deveAprovarSolicitacaoDeAcessoAosDados() {
 
     SolicitacaoDados solicitacao =
             mock(SolicitacaoDados.class);
+            Usuario usuario = mock(Usuario.class);
+
+when(usuario.getEmail()).thenReturn("maria@email.com");
+when(usuario.getNome()).thenReturn("Maria Silva");
+
+when(solicitacao.getUsuario()).thenReturn(usuario);
 
     when(repository.findById(1L))
             .thenReturn(Optional.of(solicitacao));
@@ -188,6 +209,11 @@ void deveAprovarSolicitacaoDeAcessoAosDados() {
     assertNotNull(resultado);
     verify(solicitacao).setStatus("APROVADA");
     verify(repository).save(solicitacao);
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Resultado da solicitação de acesso aos dados - Resolve Aqui"),
+        contains("Status: APROVADA")
+);
 }
 
 @Test
@@ -195,6 +221,13 @@ void deveRecusarSolicitacaoDeAcessoAosDados() {
 
     SolicitacaoDados solicitacao =
             mock(SolicitacaoDados.class);
+
+            Usuario usuario = mock(Usuario.class);
+
+when(usuario.getEmail()).thenReturn("maria@email.com");
+when(usuario.getNome()).thenReturn("Maria Silva");
+
+when(solicitacao.getUsuario()).thenReturn(usuario);
 
     when(repository.findById(2L))
             .thenReturn(Optional.of(solicitacao));
@@ -209,6 +242,11 @@ void deveRecusarSolicitacaoDeAcessoAosDados() {
     assertNotNull(resultado);
     verify(solicitacao).setStatus("RECUSADA");
     verify(repository).save(solicitacao);
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Resultado da solicitação de acesso aos dados - Resolve Aqui"),
+        contains("Status: RECUSADA")
+);
 }
 
 @Test

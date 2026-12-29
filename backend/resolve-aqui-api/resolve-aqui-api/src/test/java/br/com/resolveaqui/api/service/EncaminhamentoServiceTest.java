@@ -29,6 +29,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 
 @ExtendWith(MockitoExtension.class)
 class EncaminhamentoServiceTest {
@@ -45,8 +47,24 @@ class EncaminhamentoServiceTest {
     @Mock
     private HistoricoOcorrenciaRepository historicoRepository;
 
+    @Mock
+private NotificacaoEmailService notificacaoEmailService;
+
     @InjectMocks
     private EncaminhamentoService encaminhamentoService;
+
+private void configurarUsuarioDaOcorrencia(Ocorrencia ocorrencia) {
+    br.com.resolveaqui.api.model.Usuario usuario =
+            new br.com.resolveaqui.api.model.Usuario(
+                    "Maria Silva",
+                    "maria@email.com",
+                    "123.456.789-00",
+                    "86999999999",
+                    "senha-criptografada"
+            );
+
+    ReflectionTestUtils.setField(ocorrencia, "usuario", usuario);
+}
 
     @Test
     void deveCadastrarEncaminhamentoComSucesso() {
@@ -64,6 +82,7 @@ class EncaminhamentoServiceTest {
         );
 
         ReflectionTestUtils.setField(ocorrencia, "id", 1L);
+        configurarUsuarioDaOcorrencia(ocorrencia);
 
         Orgao orgao = new Orgao();
         ReflectionTestUtils.setField(orgao, "id", 1L);
@@ -94,6 +113,11 @@ class EncaminhamentoServiceTest {
         verify(repository).save(any(Encaminhamento.class));
         verify(ocorrenciaRepository).save(ocorrencia);
         verify(historicoRepository).save(any(HistoricoOcorrencia.class));
+        verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Ocorrência encaminhada - Resolve Aqui"),
+        contains("Status: Encaminhada")
+);
     }
 
     @Test

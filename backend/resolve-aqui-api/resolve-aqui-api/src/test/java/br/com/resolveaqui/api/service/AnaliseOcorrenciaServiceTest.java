@@ -10,6 +10,8 @@ import br.com.resolveaqui.api.model.Ocorrencia;
 import br.com.resolveaqui.api.repository.AnaliseOcorrenciaRepository;
 import br.com.resolveaqui.api.repository.HistoricoOcorrenciaRepository;
 import br.com.resolveaqui.api.repository.OcorrenciaRepository;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,7 +25,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,8 +40,24 @@ class AnaliseOcorrenciaServiceTest {
     @Mock
     private HistoricoOcorrenciaRepository historicoRepository;
 
+    @Mock
+private NotificacaoEmailService notificacaoEmailService;
+
     @InjectMocks
     private AnaliseOcorrenciaService analiseService;
+
+private void configurarUsuarioDaOcorrencia(Ocorrencia ocorrencia) {
+    br.com.resolveaqui.api.model.Usuario usuario =
+            new br.com.resolveaqui.api.model.Usuario(
+                    "Maria Silva",
+                    "maria@email.com",
+                    "123.456.789-00",
+                    "86999999999",
+                    "senha-criptografada"
+            );
+
+    ReflectionTestUtils.setField(ocorrencia, "usuario", usuario);
+}
 
     @Test
     void deveCadastrarAnaliseComSucesso() {
@@ -57,6 +75,7 @@ class AnaliseOcorrenciaServiceTest {
         );
 
         ReflectionTestUtils.setField(ocorrencia, "id", 1L);
+        configurarUsuarioDaOcorrencia(ocorrencia);
 
         AnaliseOcorrenciaRequestDTO dto =
                 new AnaliseOcorrenciaRequestDTO(
@@ -90,6 +109,11 @@ class AnaliseOcorrenciaServiceTest {
         verify(ocorrenciaRepository).save(ocorrencia);
         verify(historicoRepository).save(any(HistoricoOcorrencia.class));
         verify(repository).save(any(AnaliseOcorrencia.class));
+        verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Análise da ocorrência atualizada - Resolve Aqui"),
+        contains("Resultado: Ocorrência analisada")
+);
     }
 
     @Test
@@ -108,6 +132,7 @@ void deveCadastrarAnaliseComDecisaoResolver() {
     );
 
     ReflectionTestUtils.setField(ocorrencia, "id", 2L);
+    configurarUsuarioDaOcorrencia(ocorrencia);
 
     AnaliseOcorrenciaRequestDTO dto =
             new AnaliseOcorrenciaRequestDTO(
@@ -140,6 +165,11 @@ void deveCadastrarAnaliseComDecisaoResolver() {
 
     verify(historicoRepository).save(any(HistoricoOcorrencia.class));
     verify(ocorrenciaRepository).save(ocorrencia);
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Atualização da ocorrência - Resolve Aqui"),
+        contains("Status: Em atendimento")
+);
 }
 
 @Test
@@ -158,6 +188,7 @@ void deveCadastrarAnaliseComDecisaoEncaminhar() {
     );
 
     ReflectionTestUtils.setField(ocorrencia, "id", 3L);
+    configurarUsuarioDaOcorrencia(ocorrencia);
 
     AnaliseOcorrenciaRequestDTO dto =
             new AnaliseOcorrenciaRequestDTO(
@@ -192,6 +223,11 @@ void deveCadastrarAnaliseComDecisaoEncaminhar() {
 
     verify(historicoRepository).save(any(HistoricoOcorrencia.class));
     verify(ocorrenciaRepository).save(ocorrencia);
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Atualização da ocorrência - Resolve Aqui"),
+        contains("Status: Em análise")
+);
 }
 
 @Test
@@ -511,6 +547,7 @@ void deveAtualizarAnaliseExistente() {
     );
 
     ReflectionTestUtils.setField(ocorrencia, "id", 10L);
+    configurarUsuarioDaOcorrencia(ocorrencia);
 
     AnaliseOcorrencia analiseExistente = new AnaliseOcorrencia(
             "Análise anterior",
@@ -548,6 +585,11 @@ void deveAtualizarAnaliseExistente() {
 
     verify(repository).save(analiseExistente);
     verify(historicoRepository).save(any(HistoricoOcorrencia.class));
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Análise da ocorrência atualizada - Resolve Aqui"),
+        contains("Resultado: Análise atualizada")
+);
 }
 
 @Test
@@ -566,6 +608,7 @@ void deveCadastrarAnaliseComDecisaoEmBranco() {
     );
 
     ReflectionTestUtils.setField(ocorrencia, "id", 11L);
+    configurarUsuarioDaOcorrencia(ocorrencia);
 
     AnaliseOcorrenciaRequestDTO dto =
             new AnaliseOcorrenciaRequestDTO(
@@ -596,6 +639,11 @@ void deveCadastrarAnaliseComDecisaoEmBranco() {
 
     verify(historicoRepository).save(any(HistoricoOcorrencia.class));
     verify(repository).save(any(AnaliseOcorrencia.class));
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Análise da ocorrência atualizada - Resolve Aqui"),
+        contains("Resultado: Análise realizada")
+);
 }
 
 @Test

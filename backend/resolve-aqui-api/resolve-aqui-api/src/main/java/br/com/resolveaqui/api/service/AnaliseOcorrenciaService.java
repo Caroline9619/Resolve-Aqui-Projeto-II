@@ -23,16 +23,19 @@ public class AnaliseOcorrenciaService {
     private final AnaliseOcorrenciaRepository repository;
     private final OcorrenciaRepository ocorrenciaRepository;
     private final HistoricoOcorrenciaRepository historicoRepository;
+    private final NotificacaoEmailService notificacaoEmailService;
 
-    public AnaliseOcorrenciaService(
-            AnaliseOcorrenciaRepository repository,
-            OcorrenciaRepository ocorrenciaRepository,
-            HistoricoOcorrenciaRepository historicoRepository) {
+   public AnaliseOcorrenciaService(
+        AnaliseOcorrenciaRepository repository,
+        OcorrenciaRepository ocorrenciaRepository,
+        HistoricoOcorrenciaRepository historicoRepository,
+        NotificacaoEmailService notificacaoEmailService) {
 
-        this.repository = repository;
-        this.ocorrenciaRepository = ocorrenciaRepository;
-        this.historicoRepository = historicoRepository;
-    }
+    this.repository = repository;
+    this.ocorrenciaRepository = ocorrenciaRepository;
+    this.historicoRepository = historicoRepository;
+    this.notificacaoEmailService = notificacaoEmailService;
+}
 
     @Transactional
     public AnaliseOcorrenciaResponseDTO cadastrar(
@@ -150,6 +153,18 @@ public class AnaliseOcorrenciaService {
                     statusHistorico
             ));
 
+notificacaoEmailService.enviarEmail(
+        ocorrencia.getUsuario().getEmail(),
+        "Atualização da ocorrência - Resolve Aqui",
+        "Olá, " + ocorrencia.getUsuario().getNome() + "!\n\n"
+                + "Sua ocorrência recebeu uma atualização.\n"
+                + "Protocolo: " + ocorrencia.getProtocolo() + "\n"
+                + "Movimentação: " + movimentacao + "\n"
+                + "Status: " + statusHistorico + "\n\n"
+                + "Acompanhe sua ocorrência pelo sistema Resolve Aqui."
+);
+
+
         } else {
 
             // Mantém o funcionamento do formulário antigo
@@ -162,6 +177,17 @@ public class AnaliseOcorrenciaService {
                     "Análise realizada: " + dto.resultado(),
                     "Em análise"
             ));
+
+            notificacaoEmailService.enviarEmail(
+        ocorrencia.getUsuario().getEmail(),
+        "Análise da ocorrência atualizada - Resolve Aqui",
+        "Olá, " + ocorrencia.getUsuario().getNome() + "!\n\n"
+                + "Sua ocorrência passou por uma análise.\n"
+                + "Protocolo: " + ocorrencia.getProtocolo() + "\n"
+                + "Resultado: " + dto.resultado() + "\n"
+                + "Status: Em análise\n\n"
+                + "Acompanhe sua ocorrência pelo sistema Resolve Aqui."
+);
         }
 
         ocorrenciaRepository.save(ocorrencia);

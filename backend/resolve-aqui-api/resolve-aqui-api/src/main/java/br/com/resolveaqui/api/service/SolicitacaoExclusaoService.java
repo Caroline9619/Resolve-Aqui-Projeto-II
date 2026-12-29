@@ -15,12 +15,15 @@ import java.util.List;
 public class SolicitacaoExclusaoService {
 
     private final SolicitacaoExclusaoRepository repository;
+    private final NotificacaoEmailService notificacaoEmailService;
 
     public SolicitacaoExclusaoService(
-            SolicitacaoExclusaoRepository repository) {
-        this.repository = repository;
-    }
+        SolicitacaoExclusaoRepository repository,
+        NotificacaoEmailService notificacaoEmailService) {
 
+    this.repository = repository;
+    this.notificacaoEmailService = notificacaoEmailService;
+}
     @Transactional
     public SolicitacaoExclusao solicitar(
             Usuario usuario,
@@ -45,7 +48,18 @@ public class SolicitacaoExclusaoService {
         SolicitacaoExclusao solicitacao =
                 new SolicitacaoExclusao(usuario, motivo);
 
-        return repository.save(solicitacao);
+        SolicitacaoExclusao salva = repository.save(solicitacao);
+
+notificacaoEmailService.enviarEmail(
+        usuario.getEmail(),
+        "Solicitação de exclusão recebida - Resolve Aqui",
+        "Olá, " + usuario.getNome() + "!\n\n"
+                + "Recebemos sua solicitação de exclusão da conta.\n"
+                + "Status: Pendente\n\n"
+                + "Sua solicitação será analisada pela Gestão Municipal."
+);
+
+return salva;
     }
 
     @Transactional(readOnly = true)
@@ -79,8 +93,21 @@ public class SolicitacaoExclusaoService {
 
         solicitacao.setStatus(decisao);
 
-        SolicitacaoExclusao salva = repository.save(solicitacao);
+       SolicitacaoExclusao salva = repository.save(solicitacao);
 
-        return SolicitacaoExclusaoResponseDTO.fromEntity(salva);
+String mensagem = "APROVADA".equals(decisao)
+        ? "Sua solicitação de exclusão da conta foi aprovada."
+        : "Sua solicitação de exclusão da conta foi recusada.";
+
+notificacaoEmailService.enviarEmail(
+        salva.getUsuario().getEmail(),
+        "Resultado da solicitação de exclusão - Resolve Aqui",
+        "Olá, " + salva.getUsuario().getNome() + "!\n\n"
+                + mensagem + "\n"
+                + "Status: " + decisao + "\n\n"
+                + "Acesse o sistema Resolve Aqui para mais informações."
+);
+
+return SolicitacaoExclusaoResponseDTO.fromEntity(salva);
     }
 }

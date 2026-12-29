@@ -27,6 +27,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 
 class OcorrenciaServiceTest {
 
@@ -35,6 +37,7 @@ class OcorrenciaServiceTest {
     private OrgaoRepository orgaoRepository;
     private HistoricoOcorrenciaRepository historicoRepository;
     private OcorrenciaService service;
+    private NotificacaoEmailService notificacaoEmailService;
 
     private Usuario usuario;
 
@@ -45,13 +48,15 @@ class OcorrenciaServiceTest {
         usuarioRepository = mock(UsuarioRepository.class);
         orgaoRepository = mock(OrgaoRepository.class);
         historicoRepository = mock(HistoricoOcorrenciaRepository.class);
+        notificacaoEmailService = mock(NotificacaoEmailService.class);
 
         service = new OcorrenciaService(
-                repository,
-                usuarioRepository,
-                orgaoRepository,
-                historicoRepository
-        );
+        repository,
+        usuarioRepository,
+        orgaoRepository,
+        historicoRepository,
+        notificacaoEmailService
+);
 
         usuario = new Usuario(
                 "Maria Silva",
@@ -199,6 +204,11 @@ class OcorrenciaServiceTest {
 
         verify(repository, times(2)).save(any(Ocorrencia.class));
         verify(historicoRepository).save(any());
+        verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Ocorrência registrada - Resolve Aqui"),
+        contains("Protocolo: " + resultado.protocolo())
+);
     }
 
     @Test

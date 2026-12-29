@@ -21,15 +21,18 @@ public class ConclusaoOcorrenciaService {
     private final ConclusaoOcorrenciaRepository repository;
     private final OcorrenciaRepository ocorrenciaRepository;
     private final HistoricoOcorrenciaRepository historicoRepository;
+    private final NotificacaoEmailService notificacaoEmailService;
 
-    public ConclusaoOcorrenciaService(
+   public ConclusaoOcorrenciaService(
         ConclusaoOcorrenciaRepository repository,
         OcorrenciaRepository ocorrenciaRepository,
-        HistoricoOcorrenciaRepository historicoRepository) {
+        HistoricoOcorrenciaRepository historicoRepository,
+        NotificacaoEmailService notificacaoEmailService) {
 
     this.repository = repository;
     this.ocorrenciaRepository = ocorrenciaRepository;
     this.historicoRepository = historicoRepository;
+    this.notificacaoEmailService = notificacaoEmailService;
 }
 
     @Transactional
@@ -69,6 +72,16 @@ HistoricoOcorrencia historico = new HistoricoOcorrencia(
 );
 
 historicoRepository.save(historico);
+notificacaoEmailService.enviarEmail(
+        ocorrencia.getUsuario().getEmail(),
+        "Ocorrência concluída - Resolve Aqui",
+        "Olá, " + ocorrencia.getUsuario().getNome() + "!\n\n"
+                + "Sua ocorrência foi concluída.\n"
+                + "Protocolo: " + ocorrencia.getProtocolo() + "\n"
+                + "Resultado: " + dto.resultado() + "\n"
+                + "Status: Concluída\n\n"
+                + "Agradecemos por contribuir com a melhoria do município!"
+);
 
         return ConclusaoOcorrenciaResponseDTO.fromEntity(
                 conclusaoSalva

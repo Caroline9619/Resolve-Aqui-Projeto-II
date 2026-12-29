@@ -22,17 +22,19 @@ public class AtendimentoService {
     private final AtendimentoRepository repository;
     private final OcorrenciaRepository ocorrenciaRepository;
     private final HistoricoOcorrenciaRepository historicoRepository;
+    private final NotificacaoEmailService notificacaoEmailService;
 
     public AtendimentoService(
-            AtendimentoRepository repository,
-            OcorrenciaRepository ocorrenciaRepository,
-            HistoricoOcorrenciaRepository historicoRepository) {
+        AtendimentoRepository repository,
+        OcorrenciaRepository ocorrenciaRepository,
+        HistoricoOcorrenciaRepository historicoRepository,
+        NotificacaoEmailService notificacaoEmailService) {
 
-        this.repository = repository;
-        this.ocorrenciaRepository = ocorrenciaRepository;
-        this.historicoRepository = historicoRepository;
-    }
-
+    this.repository = repository;
+    this.ocorrenciaRepository = ocorrenciaRepository;
+    this.historicoRepository = historicoRepository;
+    this.notificacaoEmailService = notificacaoEmailService;
+}
     @Transactional
     public AtendimentoResponseDTO cadastrar(
             AtendimentoRequestDTO dto) {
@@ -112,9 +114,20 @@ public class AtendimentoService {
                 "Em atendimento"
         );
 
-        historicoRepository.save(historico);
+      historicoRepository.save(historico);
 
-        Atendimento atendimentoSalvo = repository.save(atendimento);
+notificacaoEmailService.enviarEmail(
+        ocorrencia.getUsuario().getEmail(),
+        "Atendimento iniciado - Resolve Aqui",
+        "Olá, " + ocorrencia.getUsuario().getNome() + "!\n\n"
+                + "Sua ocorrência entrou em atendimento.\n"
+                + "Protocolo: " + ocorrencia.getProtocolo() + "\n"
+                + "Movimentação: " + movimentacao + "\n"
+                + "Status: Em atendimento\n\n"
+                + "Acompanhe sua ocorrência pelo sistema Resolve Aqui."
+);
+
+Atendimento atendimentoSalvo = repository.save(atendimento);
 
         return AtendimentoResponseDTO.fromEntity(atendimentoSalvo);
     }

@@ -23,6 +23,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 
 @ExtendWith(MockitoExtension.class)
 class ConclusaoOcorrenciaServiceTest {
@@ -36,8 +38,24 @@ class ConclusaoOcorrenciaServiceTest {
     @Mock
     private HistoricoOcorrenciaRepository historicoRepository;
 
+    @Mock
+private NotificacaoEmailService notificacaoEmailService;
+
     @InjectMocks
     private ConclusaoOcorrenciaService conclusaoService;
+
+   private void configurarUsuarioDaOcorrencia(Ocorrencia ocorrencia) {
+    br.com.resolveaqui.api.model.Usuario usuario =
+            new br.com.resolveaqui.api.model.Usuario(
+                    "Maria Silva",
+                    "maria@email.com",
+                    "123.456.789-00",
+                    "86999999999",
+                    "senha-criptografada"
+            );
+
+    ReflectionTestUtils.setField(ocorrencia, "usuario", usuario);
+}
 
     @Test
     void deveCadastrarConclusaoComSucesso() {
@@ -55,6 +73,7 @@ class ConclusaoOcorrenciaServiceTest {
         );
 
         ReflectionTestUtils.setField(ocorrencia, "id", 1L);
+        configurarUsuarioDaOcorrencia(ocorrencia);
 
         ConclusaoOcorrenciaRequestDTO dto =
                 new ConclusaoOcorrenciaRequestDTO(
@@ -81,6 +100,11 @@ class ConclusaoOcorrenciaServiceTest {
         verify(repository).save(any(ConclusaoOcorrencia.class));
         verify(ocorrenciaRepository).save(ocorrencia);
         verify(historicoRepository).save(any(HistoricoOcorrencia.class));
+        verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Ocorrência concluída - Resolve Aqui"),
+        contains("Status: Concluída")
+);
     }
 
     @Test

@@ -28,17 +28,20 @@ public class OcorrenciaService {
     private final UsuarioRepository usuarioRepository;
     private final OrgaoRepository orgaoRepository;
     private final HistoricoOcorrenciaRepository historicoRepository;
+    private final NotificacaoEmailService notificacaoEmailService;
 
     public OcorrenciaService(
         OcorrenciaRepository repository,
         UsuarioRepository usuarioRepository,
         OrgaoRepository orgaoRepository,
-        HistoricoOcorrenciaRepository historicoRepository) {
+        HistoricoOcorrenciaRepository historicoRepository,
+        NotificacaoEmailService notificacaoEmailService) {
 
     this.repository = repository;
     this.usuarioRepository = usuarioRepository;
     this.orgaoRepository = orgaoRepository;
     this.historicoRepository = historicoRepository;
+    this.notificacaoEmailService = notificacaoEmailService;
 }
 
     @Transactional
@@ -129,6 +132,17 @@ HistoricoOcorrencia historico = new HistoricoOcorrencia(
 );
 
 historicoRepository.save(historico);
+
+notificacaoEmailService.enviarEmail(
+        usuario.getEmail(),
+        "Ocorrência registrada - Resolve Aqui",
+        "Olá, " + usuario.getNome() + "!\n\n"
+                + "Sua ocorrência foi registrada com sucesso.\n"
+                + "Protocolo: " + ocorrenciaSalva.getProtocolo() + "\n"
+                + "Título: " + ocorrenciaSalva.getTitulo() + "\n"
+                + "Status: Recebida\n\n"
+                + "Você poderá acompanhar as atualizações pelo sistema Resolve Aqui."
+);
 
 return OcorrenciaResponseDTO.fromEntity(ocorrenciaSalva);
     }

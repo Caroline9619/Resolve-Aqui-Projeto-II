@@ -15,17 +15,25 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 
 class SolicitacaoExclusaoServiceTest {
 
     private SolicitacaoExclusaoRepository repository;
     private SolicitacaoExclusaoService service;
+    private NotificacaoEmailService notificacaoEmailService;
 
     @BeforeEach
-    void configurar() {
-        repository = mock(SolicitacaoExclusaoRepository.class);
-        service = new SolicitacaoExclusaoService(repository);
-    }
+void configurar() {
+    repository = mock(SolicitacaoExclusaoRepository.class);
+    notificacaoEmailService = mock(NotificacaoEmailService.class);
+
+    service = new SolicitacaoExclusaoService(
+            repository,
+            notificacaoEmailService
+    );
+}
 
     @Test
     void deveImpedirSolicitacaoSemUsuarioAutenticado() {
@@ -60,6 +68,8 @@ class SolicitacaoExclusaoServiceTest {
 
         Usuario usuario = mock(Usuario.class);
         when(usuario.getId()).thenReturn(1L);
+        when(usuario.getEmail()).thenReturn("maria@email.com");
+when(usuario.getNome()).thenReturn("Maria Silva");
 
         when(repository.existsByUsuarioIdAndStatus(1L, "PENDENTE"))
                 .thenReturn(true);
@@ -163,7 +173,9 @@ class SolicitacaoExclusaoServiceTest {
 void deveRegistrarSolicitacaoComSucesso() {
 
     Usuario usuario = mock(Usuario.class);
-    when(usuario.getId()).thenReturn(1L);
+when(usuario.getId()).thenReturn(1L);
+when(usuario.getEmail()).thenReturn("maria@email.com");
+when(usuario.getNome()).thenReturn("Maria Silva");
 
     when(repository.existsByUsuarioIdAndStatus(1L, "PENDENTE"))
             .thenReturn(false);
@@ -176,6 +188,11 @@ void deveRegistrarSolicitacaoComSucesso() {
 
     assertNotNull(resultado);
     verify(repository).save(any(SolicitacaoExclusao.class));
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Solicitação de exclusão recebida - Resolve Aqui"),
+        contains("Status: Pendente")
+);
 }
 
 @Test
@@ -188,6 +205,10 @@ void deveAprovarSolicitacaoPendente() {
             .thenReturn(Optional.of(solicitacao));
 
     when(solicitacao.getStatus()).thenReturn("PENDENTE");
+    Usuario usuario = mock(Usuario.class);
+when(usuario.getEmail()).thenReturn("maria@email.com");
+when(usuario.getNome()).thenReturn("Maria Silva");
+when(solicitacao.getUsuario()).thenReturn(usuario);
 
     when(repository.save(solicitacao)).thenReturn(solicitacao);
 
@@ -197,6 +218,11 @@ void deveAprovarSolicitacaoPendente() {
     assertNotNull(resultado);
     verify(solicitacao).setStatus("APROVADA");
     verify(repository).save(solicitacao);
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Resultado da solicitação de exclusão - Resolve Aqui"),
+        contains("Status: APROVADA")
+);
 }
 
 @Test
@@ -209,6 +235,10 @@ void deveRecusarSolicitacaoPendente() {
             .thenReturn(Optional.of(solicitacao));
 
     when(solicitacao.getStatus()).thenReturn("PENDENTE");
+    Usuario usuario = mock(Usuario.class);
+when(usuario.getEmail()).thenReturn("maria@email.com");
+when(usuario.getNome()).thenReturn("Maria Silva");
+when(solicitacao.getUsuario()).thenReturn(usuario);
 
     when(repository.save(solicitacao)).thenReturn(solicitacao);
 
@@ -218,6 +248,11 @@ void deveRecusarSolicitacaoPendente() {
     assertNotNull(resultado);
     verify(solicitacao).setStatus("RECUSADA");
     verify(repository).save(solicitacao);
+    verify(notificacaoEmailService).enviarEmail(
+        eq("maria@email.com"),
+        eq("Resultado da solicitação de exclusão - Resolve Aqui"),
+        contains("Status: RECUSADA")
+);
 }
 
 @Test
