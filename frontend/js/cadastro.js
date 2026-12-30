@@ -1,6 +1,6 @@
 
 // ENDEREÇO DA API
-const API_URL = "http://localhost:8080";
+const API_URL = "https://resolve-aqui-api.onrender.com";
 
 // ELEMENTOS DO FORMULÁRIO
 const form = document.getElementById("cadastroForm");

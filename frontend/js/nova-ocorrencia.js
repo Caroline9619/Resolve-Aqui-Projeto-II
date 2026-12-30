@@ -1,7 +1,7 @@
 
 const formulario = document.getElementById("ocorrenciaForm");
 
-const API_URL = "http://localhost:8080";
+const API_URL = "https://resolve-aqui-api.onrender.com";
 
 // Verifica se o cidadão está autenticado
 const token = localStorage.getItem("token");

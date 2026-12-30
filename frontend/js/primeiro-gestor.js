@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:8080";
+const API_URL = "https://resolve-aqui-api.onrender.com";
 
 document.getElementById("formPrimeiroGestor")
     .addEventListener("submit", async function (event) {

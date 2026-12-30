@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:8080";
+const API_URL = "https://resolve-aqui-api.onrender.com";
 
 // Guarda as movimentações recebidas do backend
 let historicosCarregados = [];
