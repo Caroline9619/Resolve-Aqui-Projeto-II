@@ -48,9 +48,15 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-    // Acesso público
-    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-    .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
+        // Acesso público
+.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+// Documentação Swagger/OpenAPI
+.requestMatchers(
+    "/swagger-ui/**",
+    "/swagger-ui.html",
+    "/v3/api-docs/**"
+).permitAll()
+.requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
     .requestMatchers(HttpMethod.POST, "/api/usuarios/login").permitAll()
     .requestMatchers(HttpMethod.POST, "/api/usuarios/primeiro-gestor").permitAll()
     .requestMatchers("/h2-console/**").permitAll()
