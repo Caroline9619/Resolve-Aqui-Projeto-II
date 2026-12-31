@@ -5,6 +5,8 @@ let ocorrencias = [];
 let ocorrenciaAtiva = null;
 let analisesServidor = [];
 let atendimentosGestao = [];
+let atualizandoOcorrencia = false;
+let concluindoOcorrenciaGestao = false;
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -974,10 +976,15 @@ function selecionarOcorrencia(id) {
 }
 
 // ATUALIZAR OCORRÊNCIA
+
 async function atualizarOcorrencia() {
 
     if (!ocorrenciaAtiva) {
         alert("Selecione uma ocorrência primeiro.");
+        return;
+    }
+
+    if (atualizandoOcorrencia) {
         return;
     }
 
@@ -988,6 +995,10 @@ async function atualizarOcorrencia() {
         alert("Selecione o tipo de decisão.");
         return;
     }
+
+    const btnAtualizar = document.getElementById("btnAtualizar");
+    let textoOriginalAtualizar = "";
+    let bloqueouBotao = false;
 
     try {
 
@@ -1010,6 +1021,13 @@ async function atualizarOcorrencia() {
                 document.getElementById("justificativaOrgaoGestao").focus();
                 return;
             }
+
+            // BLOQUEAR CLIQUES DUPLICADOS
+            atualizandoOcorrencia = true;
+            textoOriginalAtualizar = btnAtualizar.innerHTML;
+            btnAtualizar.disabled = true;
+            btnAtualizar.textContent = "Atualizando...";
+            bloqueouBotao = true;
 
             const resposta = await fetch(`${API_URL}/api/encaminhamentos`, {
                 method: "POST",
@@ -1066,6 +1084,13 @@ async function atualizarOcorrencia() {
                 return;
             }
 
+            // BLOQUEAR CLIQUES DUPLICADOS
+            atualizandoOcorrencia = true;
+            textoOriginalAtualizar = btnAtualizar.innerHTML;
+            btnAtualizar.disabled = true;
+            btnAtualizar.textContent = "Atualizando...";
+            bloqueouBotao = true;
+
             const resposta = await fetch(`${API_URL}/api/atendimentos`, {
                 method: "POST",
                 headers: {
@@ -1108,6 +1133,14 @@ async function atualizarOcorrencia() {
         console.error("Erro ao registrar decisão:", erro);
         alert(erro.message);
 
+    } finally {
+
+        if (bloqueouBotao) {
+            atualizandoOcorrencia = false;
+            btnAtualizar.disabled = false;
+            btnAtualizar.innerHTML = textoOriginalAtualizar;
+        }
+
     }
 
 }
@@ -1135,10 +1168,15 @@ function encaminharOcorrencia() {
 }
 
 // CONCLUIR OCORRÊNCIA PELA GESTÃO MUNICIPAL
+
 async function concluirOcorrenciaGestao() {
 
     if (!ocorrenciaAtiva) {
         alert("Selecione uma ocorrência primeiro.");
+        return;
+    }
+
+    if (concluindoOcorrenciaGestao) {
         return;
     }
 
@@ -1159,8 +1197,21 @@ async function concluirOcorrenciaGestao() {
     }
 
     const token = localStorage.getItem("token");
+    const btnConcluir = document.getElementById("btnConcluirGestao");
+
+    let textoOriginalConcluir = "";
+    let bloqueouBotao = false;
 
     try {
+
+        // BLOQUEAR CLIQUES DUPLICADOS
+        concluindoOcorrenciaGestao = true;
+        textoOriginalConcluir = btnConcluir.innerHTML;
+
+        btnConcluir.disabled = true;
+        btnConcluir.textContent = "Concluindo...";
+
+        bloqueouBotao = true;
 
         const resposta = await fetch(`${API_URL}/api/conclusoes`, {
             method: "POST",
@@ -1187,7 +1238,7 @@ async function concluirOcorrenciaGestao() {
 
         alert("Ocorrência concluída pela Gestão Municipal com sucesso!");
 
-        // Guarda os dados para a página de resultado
+        // GUARDA OS DADOS PARA A PÁGINA DE RESULTADO
         localStorage.setItem(
             "resultadoGestao",
             JSON.stringify({
@@ -1203,13 +1254,21 @@ async function concluirOcorrenciaGestao() {
             })
         );
 
-        // Encaminha para a página de resultado
+        // ENCAMINHA PARA A PÁGINA DE RESULTADO
         window.location.href = "resultado-analise-gestao.html";
 
     } catch (erro) {
 
         console.error("Erro ao concluir ocorrência:", erro);
         alert(erro.message);
+
+    } finally {
+
+        if (bloqueouBotao) {
+            concluindoOcorrenciaGestao = false;
+            btnConcluir.disabled = false;
+            btnConcluir.innerHTML = textoOriginalConcluir;
+        }
 
     }
 
