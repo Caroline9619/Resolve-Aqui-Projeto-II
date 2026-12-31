@@ -756,9 +756,11 @@ function montarTabela(lista) {
 
     // Separar as ocorrências
     const aguardando = lista.filter(function (ocorrencia) {
-        return ocorrencia.status === "EM_ANALISE";
-    });
-
+    return (
+        ocorrencia.status === "REGISTRADA" ||
+        ocorrencia.status === "EM_ANALISE"
+    );
+});
     const encaminhadas = lista.filter(function (ocorrencia) {
         return ocorrencia.status === "ENCAMINHADA";
     });
